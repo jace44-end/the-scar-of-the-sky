@@ -1,0 +1,74 @@
+/* 沿用原布局：讲解员 → 陪写讲解（上文下码）→ 学生编辑器。 */
+#course-editor #ce-mentors{display:none}
+#ce-tutor:not([hidden])+.ce-file-note{display:none}
+#ce-tutor{display:flex;flex-direction:column;min-height:0;flex:1;padding:16px 16px 0;container-type:inline-size}
+#course-editor[data-tutoring=true] .ce-main{grid-template-columns:clamp(190px,18vw,270px) var(--ce-sidebar-width,clamp(340px,29vw,420px)) minmax(0,1fr)}
+#ce-tutor .ct-step-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex:none;font-size:12px}
+#ce-tutor .ct-context{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+#ce-tutor .ct-kicker{color:var(--ce-accent);white-space:nowrap}
+#ce-tutor .ct-count{color:var(--ce-text);font:12px/18px var(--ce-mono);white-space:nowrap}
+#ce-tutor .ct-context code{color:var(--ce-blue);font:11px/18px var(--ce-mono);overflow-wrap:anywhere;max-width:100%}
+#course-editor #ce-tutor .ct-write{display:flex;align-items:center;gap:4px;flex:none;border:0;background:transparent;padding:0;min-height:20px;color:var(--ce-accent);font-size:12px}
+#ce-tutor progress{appearance:none;flex:none;width:100%;height:3px;border:0;border-radius:99px;margin:12px 0;background:#31353d;accent-color:var(--ce-accent);overflow:hidden}
+#ce-tutor progress::-webkit-progress-bar{background:#31353d}
+#ce-tutor progress::-webkit-progress-value{background:var(--ce-accent);transition:width .2s}
+#ce-tutor progress::-moz-progress-bar{background:var(--ce-accent)}
+#ce-tutor .ct-reading{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;line-height:1.8;font-size:13px;padding-bottom:16px;scrollbar-gutter:stable}
+#ce-tutor .ct-reading:focus-visible{outline:1px solid var(--ce-accent);outline-offset:-1px}
+#ce-tutor .ct-step-card{padding:16px;border:1px solid var(--ce-border);border-radius:8px;background:var(--ce-card)}
+#course-editor #ce-tutor h2{font-size:17px;line-height:1.5;font-weight:500;color:var(--ce-text);margin:0 0 12px}
+#ce-tutor p{white-space:pre-line;overflow-wrap:anywhere;margin:0 0 12px}
+#ce-tutor p:last-child{margin-bottom:0}
+#ce-tutor .ct-body{color:var(--ce-muted)}
+#ce-tutor .ct-case{padding-left:11px;border-left:2px solid #6d5734;color:#d6c09c}
+#ce-tutor .ct-reason{color:var(--ce-text)}
+#course-editor #ce-tutor .ct-code-notes{padding-left:19px;margin:12px 0 0;color:var(--ce-muted);font-size:12px}
+#course-editor #ce-tutor .ct-code-notes li{padding-left:2px;margin-bottom:6px}
+#ce-tutor .ct-code-card{margin-top:12px;border:1px solid var(--ce-border);border-radius:8px;overflow:hidden;background:var(--ce-code)}
+#ce-tutor .ct-code-head{display:flex;align-items:center;justify-content:space-between;padding:11px 12px 0;gap:12px;font-size:12px;color:var(--ce-accent)}
+#ce-tutor .ct-snippet{margin:0;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;tab-size:4;font:12px/22px var(--ce-mono);color:var(--ce-text);user-select:none;-webkit-user-select:none}
+#ce-tutor .ct-snippet code{font:inherit}
+#ce-tutor .ct-report{background:#362a21;color:#f4c6a5;border:1px solid #634733;border-radius:6px;padding:12px;margin:0 0 12px}
+#ce-tutor .ct-report[data-ok=true]{background:#1b302d;color:#a7dfc8;border-color:#355d51}
+#ce-tutor .ct-nav{position:relative;display:flex;flex:none;align-items:center;gap:8px;border-top:1px solid var(--ce-border);padding:12px 0 16px;margin-top:auto}
+#course-editor #ce-tutor .ct-nav button{font-size:12px;min-height:36px;padding:8px 11px;white-space:nowrap}
+#ce-tutor .ct-step-picker{flex:1;min-width:0}
+#course-editor #ce-tutor .ct-step-trigger{display:flex;align-items:center;gap:8px;width:100%;padding-inline:8px;background:var(--ce-code);text-align:left}
+#course-editor #ce-tutor .ct-step-trigger:hover:not(:disabled),#course-editor #ce-tutor .ct-step-trigger[aria-expanded=true]{background:#31353d}
+#course-editor #ce-tutor .ct-step-trigger[aria-expanded=true]{border-color:var(--ce-accent);color:var(--ce-accent)}
+#ce-tutor .ct-step-trigger .ce-picker-chevron{transform:none}
+#ce-tutor .ct-step-trigger[aria-expanded=true] .ce-picker-chevron{transform:rotate(180deg)}
+#course-editor #ce-tutor .ct-step-menu{top:auto;bottom:calc(100% - 6px);left:0;width:100%;height:auto;max-height:min(360px,var(--ct-menu-space))}
+#ct-step-list{display:flex;flex-direction:column;gap:2px;min-height:0;overflow:auto;overscroll-behavior:contain;padding-right:4px;outline:none;scrollbar-width:thin;scrollbar-color:#50545e transparent}
+#ct-step-list .ce-picker-option:hover{background:#31353d;border-color:var(--ce-border)}
+#ct-step-list:focus-visible .ce-picker-option[data-focused=true]{outline:1px solid var(--ce-accent);outline-offset:-1px}
+#course-editor #ce-tutor .ct-next{background:var(--ce-accent);border-color:var(--ce-accent);color:#452b00}
+#course-editor #ce-tutor .ct-nav button:disabled{cursor:default}
+/* 使用现有的完整立绘，背景沿用同一素材的柔焦衬底。 */
+#ce-companion{position:relative;isolation:isolate;min-width:0;min-height:0;overflow:hidden;background:var(--ce-panel);border-right:1px solid var(--ce-border);container-type:size}
+#ce-companion::before{content:"";position:absolute;inset:-14px;z-index:-2;background:url(tutor-xue-full-explain.webp) center/cover;filter:blur(16px) brightness(.42) saturate(.55)}
+#ce-companion::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(#181c2399,transparent 15% 84%,#181c23c9)}
+#ce-companion .ct-frame{position:absolute;inset:46px 0 46px;display:grid;place-items:center}
+#ce-companion .ct-frame img{width:100%;height:min(100%,302cqw);object-fit:cover;object-position:55% center;filter:brightness(.92) saturate(.89);mask-image:linear-gradient(transparent,#000 3% 97%,transparent)}
+#ce-companion .ct-stage-head,#ce-companion .ct-stage-foot{position:absolute;inset:16px 14px auto;display:flex;align-items:center;gap:8px;z-index:2;white-space:nowrap;color:var(--ce-muted);font-size:11px}
+#ce-companion .ct-person-name{color:var(--ce-text);font-size:13px;display:flex;align-items:center;gap:7px}
+#ce-companion .ct-person-name::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ce-accent)}
+#ce-companion .ct-stage-foot{inset:auto 12px 16px;justify-content:space-between;padding:8px 10px;border:1px solid #ffffff15;border-radius:6px;background:#181c23c9;font-size:11px}
+#ce-companion .ct-stage-step{font-family:var(--ce-mono);color:var(--ce-accent)}
+@media(min-width:701px) and (max-width:1100px){
+ #course-editor[data-tutoring=true] .ce-main{grid-template-columns:170px var(--ce-sidebar-width,320px) minmax(0,1fr)}
+ #ce-companion .ct-stage-head{flex-wrap:wrap;gap:2px 8px}
+ #ce-companion .ct-stage-foot{flex-wrap:wrap;gap:2px 8px}
+}
+@media(max-width:900px){
+ #course-editor[data-tutoring=true] .ce-main{grid-template-columns:var(--ce-sidebar-width,320px) minmax(0,1fr)}
+ #ce-companion{display:none}
+}
+@media(max-width:700px){
+ #course-editor[data-tutoring=true] .ce-main{grid-template-columns:minmax(0,1fr)}
+ #ce-tutor{padding:12px 12px 0}
+ #course-editor #ce-tutor .ct-step-trigger,#ct-step-list .ce-picker-option{min-height:44px}
+ #course-editor #ce-tutor .ct-step-menu .ce-picker-footer span:last-child{display:none}
+ #course-editor .ce-sidebar{width:min(380px,96vw)}
+}
+@media(prefers-reduced-motion:reduce){#ce-tutor progress::-webkit-progress-value{transition:none}}
