@@ -1,0 +1,3281 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>天之痕 · 伏魔山、月河村、月河别、雷夏泽与黑山镇</title>
+<link rel="stylesheet" href="editor.css">
+<link rel="stylesheet" href="tutors.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07151d;color:#ffe6af}body{display:grid;place-items:center}
+canvas#stage,#cover{display:block;width:min(100vw,177.777778vh);height:min(56.25vw,100vh);touch-action:none;outline:0;-webkit-user-select:none;user-select:none}
+#cover{position:absolute;inset:0;margin:auto}
+#loading{position:absolute;bottom:8%;padding:12px 24px;background:#081920eb;font:20px 'Songti SC',serif}
+#loading:empty{display:none}
+/* 与行记的画布内框对齐，文本输入交给系统输入法。 */
+#memo{position:absolute;inset:0;margin:auto;width:min(100vw,177.777778vh);height:min(56.25vw,100vh);container-type:inline-size;pointer-events:none;z-index:3;color-scheme:dark}
+#memo [hidden],#memo[hidden]{display:none!important}
+#memo .leaf{position:absolute;inset:21.8% 11.9% 10.2%;display:grid;grid-template-rows:3.6cqw 1fr 3.4cqw;gap:1cqw;pointer-events:auto;color:#fff3d7;font:1.48cqw/1.5 "Songti SC",SimSun,serif}
+#memo .filters{display:grid;grid-template-columns:1fr 15cqw 15cqw 8cqw;gap:.85cqw}
+#memo :is(input,select,button){min-width:0;border:1px solid #577677;border-radius:.43cqw;background:#0c2531;color:inherit;font:inherit;padding:0 .95cqw}
+#memo :is(button,select){cursor:pointer}
+#memo button:hover,#memo select:hover{background:#1c4049;border-color:#b59861}
+#memo :focus-visible{outline:2px solid #98eee3;outline-offset:-2px}
+#memo input::placeholder,#memo .note{color:#aed0ce}
+#memo .columns{min-height:0;display:grid;grid-template-columns:40% 1fr;gap:1.5cqw}
+#memo .column{min-width:0;min-height:0;display:grid;grid-template-rows:2.6cqw 1fr}
+#memo .heading,#memo footer{display:flex;align-items:center;justify-content:space-between;gap:.65cqw;color:#f5d797}
+#memo .note{font:1.29cqw/1.55 "PingFang SC","Microsoft YaHei",sans-serif}
+#memo .scroll{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#527678 transparent;min-height:0}
+#memo .matches{padding-right:.35cqw}
+#memo .matches button{display:block;width:100%;text-align:left;margin-bottom:.45cqw;padding:.46cqw .9cqw}
+#memo .matches button[aria-pressed=true]{background:linear-gradient(105deg,#305052,#1c3e47);border-color:#f0cd8c}
+#memo .byline{display:flex;align-items:center;justify-content:space-between;color:#f5d797;margin-bottom:.16cqw}
+#memo .excerpt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#memo .context{border-top:1px solid #a68d605e;padding-top:.35cqw}
+#memo article{padding:.62cqw 1cqw;overflow-wrap:anywhere;line-height:1.65;color:#cee0dc}
+#memo article strong{color:#9ed2c9;font:500 1.45cqw "Kaiti SC",KaiTi,serif}
+#memo article.active{background:#23444b;color:#fff3d7;border-radius:.4cqw;box-shadow:inset .21cqw 0 #e2c07c}
+#memo article.active strong,#memo button.clear{color:#ffdf9c}
+#memo mark{color:#ffdf9c;background:#75542785;border-bottom:1px solid #f3c879}
+#memo footer{border-top:1px solid #a68d605e;padding-top:.75cqw}
+#memo footer button{font-size:1.36cqw;height:2.9cqw}
+#memo footer button:disabled{opacity:.44;cursor:default}
+#memo .empty{display:grid;place-content:center;text-align:center;gap:1cqw}
+#memo .empty strong{color:#f5d797;font:2cqw "Kaiti SC",KaiTi,serif}
+#turn{display:none}@media (orientation:portrait) and (max-width:820px){#turn{position:absolute;display:block;top:10%;letter-spacing:2px;font:14px sans-serif;color:#cfb990}}
+</style>
+<body><section id="opening-tribute" role="dialog" aria-modal="true" aria-labelledby="ot-title" aria-describedby="ot-thanks">
+ <div class="ot-copy"><p class="ot-label">特别鸣谢</p><h1 id="ot-title">《轩辕剑叁外传：天之痕》<span>创作团队</span></h1><p class="ot-thanks" id="ot-thanks"><span>感谢你们将家国山河与人间深情，</span><span>写成我们心中不曾散去的侠义与浪漫。</span></p></div>
+ <button type="button" aria-label="跳过开场致谢">点击或按任意键继续</button>
+</section><script src="opening.js"></script><script src="tutors.js"></script><script src="editor.js"></script><canvas id="stage" width="1280" height="720" aria-label="伏魔山、月河村、月河别与雷夏泽。点击移动，空格键交谈或前进，数字键出招，K 查看课业。" tabindex="0"></canvas>
+<img id="cover" alt="天之痕" style="visibility:hidden" fetchpriority="high" src="media/cover.webp">
+<div id="turn">横屏游玩更清晰</div><div id="loading" role="alert"></div>
+
+<script>window.MEDIA={};</script>
+<script src="status.js"></script><script>(()=>{
+'use strict';
+window.ATLAS={"girl":[[0,0,384,512,198,478,461],[384,0,384,512,187,475,454],[768,0,384,512,184,476,455],[1152,0,384,512,154,475,455],[0,512,384,512,193,476,455],[384,512,384,512,188,476,458],[768,512,384,512,178,476,458],[1152,512,384,512,146,480,465]],"girlN":[[0,0,384,512,193,496,481],[384,0,384,512,161,497,482],[768,0,384,512,161,496,482],[1152,0,384,512,162,497,483],[0,512,384,512,194,496,477],[384,512,384,512,162,492,473],[768,512,384,512,162,496,477],[1152,512,384,512,163,497,478]],"npc":[[0,0,384,512,204,498,485],[384,0,384,512,200,498,480],[768,0,384,512,190,498,457],[1152,0,384,512,183,498,489],[0,512,384,512,203,498,482],[384,512,384,512,199,498,489],[768,512,384,512,183,498,463],[1152,512,384,512,172,498,411]],"zhao":[[0,0,384,512,204,479,462],[384,0,384,512,198,476,458],[768,0,384,512,201,476,458],[1152,0,384,512,196,477,458],[0,512,384,512,200,476,455],[384,512,384,512,200,476,457],[768,512,384,512,198,476,458],[1152,512,384,512,192,480,464]],"zhaoN":[[0,0,384,512,199,496,472],[384,0,384,512,199,496,472],[768,0,384,512,197,496,472],[1152,0,384,512,200,496,472],[0,512,384,512,195,495,474],[384,512,384,512,194,490,469],[768,512,384,512,194,495,474],[1152,512,384,512,193,496,475]],"monk":[[0,0,384,512,364,511,463]],"fieldIdle":[[0,0,1024,1536,522,1500,1489]],"fieldWalk":[[0,0,384,512,203,486,472],[384,0,384,512,170,484,472],[768,0,384,512,169,486,472],[1152,0,384,512,164,486,472],[0,512,384,512,203,483,472],[384,512,384,512,170,485,472],[768,512,384,512,169,485,472],[1152,512,384,512,164,486,472]],"fieldRedN":[[0,0,384,512,193,496,488],[384,0,384,512,160,497,488],[768,0,384,512,161,495,488],[1152,0,384,512,161,497,488],[0,512,384,512,189,497,488],[384,512,384,512,156,497,488],[768,512,384,512,157,497,488],[1152,512,384,512,156,497,488]],"fieldRun":[[0,0,376,512,191,481,467],[376,0,328,512,172,479,467],[704,0,372,512,213,478,467],[1076,0,460,512,222,480,467],[0,512,376,512,191,480,467],[376,512,328,512,172,479,467],[704,512,372,512,213,480,467],[1076,512,460,512,222,480,467]],"fieldSprintN":[[0,0,384,512,205,500,488],[384,0,384,512,177,500,488],[768,0,384,512,173,500,488],[1152,0,384,512,174,500,488],[0,512,384,512,198,491,488],[384,512,384,512,168,495,488],[768,512,384,512,170,484,488],[1152,512,384,512,176,495,488]],"fieldRise":[[0,0,634,332,300,311,628],[634,0,620,332,284,311,628],[0,340,626,404,318,734,622],[630,340,624,404,345,736,620],[0,754,626,500,308,487,614],[630,746,624,508,281,495,610]],"fieldStrike":[[0,0,1254,1254,532,1216,1240]]};
+
+const canvas=document.querySelector('#stage'), c=canvas.getContext('2d',{alpha:false});
+const M=window.MEDIA,img={},sounds={},W=1280,H=720;
+const gold='#f5d797',ivory='#fff3d7',mint='#98eee3',navy='#071821',red='#fd987c',
+  song='"Songti SC","STSong","Noto Serif CJK SC",SimSun,serif',kai='"STKaiti","Kaiti SC","KaiTi",'+song,
+  sans='"PingFang SC","Microsoft YaHei",sans-serif';
+const {PI,sin,cos,min,max,floor,abs}=Math, clamp=(x,a=0,b=1)=>min(b,max(a,x)),ease=t=>t*t*(3-2*t);
+const ids=Object.keys(M).filter(k=>M[k].startsWith('data:image/'));
+const actor=(id,x,y,dir,h)=>({id,x,y,dir,h,walk:false,dist:0});
+function set(s){
+ mode=s;entered=t;canvas.dataset.state=s;hot=[];mouse[2]=false;
+ if(s==='home'){retainPictures([]);leixia.releaseArt()}
+}
+function message(msg){label=msg;until=t+1.8}
+function fx(id,vol=.33,rate=1){
+  if(muted||paused||!sounds[id])return;
+  const a=sounds[id]; a.volume=vol; a.currentTime=0;
+  a.preservesPitch=rate===1;a.playbackRate=rate;a.play().catch(()=>{});
+}
+function full(){
+  if(document.fullscreenElement)document.exitFullscreen();
+  else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>message('浏览器暂不支持全屏'));
+  else message('请使用浏览器的全屏模式');
+}
+const loadPic=async name=>{const a=new Image();a.src=M[name];await a.decode();img[name]=a};
+// 保留原始透明通道。缩小到地图尺寸时从相邻分辨率采样，避免细线闪烁。
+const spriteLevels={};
+function prepareSprite(id,body){
+  let source=img[id];
+  const levels=spriteLevels[id]=[source];
+  while(body>=300){
+    const level=document.createElement('canvas');
+    level.width=source.width/2;level.height=source.height/2;
+    const g=level.getContext('2d');
+    g.imageSmoothingQuality='high';
+    g.drawImage(source,0,0,level.width,level.height);
+    levels.push(level);source=level;body/=2
+  }
+}
+const practicum=typeof createPracticum==='function'?createPracticum():null;
+async function load(){
+  set('busy');
+  const cover=document.getElementById('cover');
+  if(cover)return showCover(cover);
+  await Promise.all(ids.map(loadPic));
+  for(let [k,v] of Object.entries(M))if(v.startsWith('data:audio/'))sounds[k]=new Audio(v);
+  for(const id of ['fieldWalk','fieldRedN','fieldIdle','fieldRun','fieldSprintN','fieldRise','fieldStrike'])prepareSprite(id,ATLAS[id][0][6]);
+  await Promise.all([window.openingTribute?.finished,document.fonts.load('64px "TZH Chapter Calligraphy"','起承转结').catch(()=>[])]);
+  await window.openingTribute?.playMovie();
+  set('home');paint();
+  await window.openingTribute?.reveal();
+  practicum?.resume();startFrames();
+}
+function walk(a,x,y,dt,speed=288){
+  let dx=x-a.x,dy=y-a.y,d=Math.hypot(dx,dy),q=min(d,speed*dt);
+  if(d<.4){a.walk=false;return true}
+  a.walk=true;a.dist+=q;a.x+=q*dx/d;a.y+=q*dy/d;
+  a.dir=abs(dx)>abs(dy)?Math.sign(dx):dy>0?2:-2;
+  return d<=q+.4
+}
+function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
+function veil(x1,y1,x2,y2,...colors){
+ const grad=c.createLinearGradient(x1,y1,x2,y2);
+ colors.forEach((color,i)=>grad.addColorStop(i/(colors.length-1),color));return grad
+}
+function line(x,y,X,Y,color=gold,w=1){c.beginPath();c.strokeStyle=color;c.lineWidth=w;c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
+function dot(x,y,r,color){c.beginPath();c.arc(x,y,r,0,PI*2);c.fillStyle=color;c.fill()}
+function halo(x,y,r,col){
+ const g=c.createRadialGradient(x,y,1,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'transparent');box(x-r,y-r,r*2,r*2,g)
+}
+function txt(msg,x,y,size,color=ivory,align='left',font=song,weight=600,maxW=1260){
+ c.save();c.font=weight+' '+size+'px '+font;c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';
+ c.shadowColor='#030d17c0';c.shadowBlur=5;c.shadowOffsetY=2;c.fillText(String(msg),x,y,maxW);c.restore()
+}
+const mid=(a,x,y,n,col=ivory,font=song,w=600)=>txt(a,x,y,n,col,'center',font,w);
+function rim(x,y,w,h,col='#c8a873',bg='#071923ee',b=1,r=8){
+ c.beginPath();c.moveTo(x+r,y);for(const p of [[x+w-r,y],[x+w,y+r],[x+w,y+h-r],[x+w-r,y+h],[x+r,y+h],[x,y+h-r],[x,y+r]])c.lineTo(...p);
+ c.closePath();if(bg){c.fillStyle=bg;c.fill()}c.lineWidth=b;c.strokeStyle=col;c.stroke()
+}
+function diamond(x,y,r,col=gold){c.save();c.translate(x,y);c.rotate(PI/4);box(-r/2,-r/2,r,r,col);c.restore()}
+function over(x,y,w,h){return mouse[0]>x&&mouse[0]<x+w&&mouse[1]>y&&mouse[1]<y+h}
+function area(x,y,w,h,cb){hot.push({x,y,w,h,cb});return over(x,y,w,h)}
+function button(x,y,w,h,title,cb,active=false,size=21){
+ const on=cb&&area(x,y,w,h,cb);
+ c.save();if(!cb)c.globalAlpha=.48;
+ const border=on?'#ffefc1':active?'#ffd390':'#b49a69';
+ rim(x,y,w,h,border,active?veil(x,y,x,y+h,on?'#bd603c':'#98462e','#592619'):on?'#275053f7':'#0a2029e6',1.45);
+ if(active){rim(x+4,y+4,w-8,h-8,'#f6cc8d7f',null,1,5);diamond(x+19,y+h/2,6);diamond(x+w-19,y+h/2,6)}
+ mid(title,x+w/2,y+h/2+1,size,on?'#fff':ivory,kai);c.restore()
+}
+function glowDust(n=48){
+ c.save();c.globalCompositeOperation='lighter';
+ for(let i=0;i<n;i++){
+ const p=(i*.637+t*(.043+i%4*.005))%1,x=(71*i+317+sin(i+t*.51)*36)%1300,y=700-p*668;
+ c.globalAlpha=(.52+.32*sin(2.5*t+i))*sin(p*PI);
+ if(i%3===1)halo(x,y,13,'#ffb75080');dot(x,y,1+i%3*.6,i%5?'#ffe3a2':'#78f5ee')
+ }
+ c.restore()
+}
+// 侧跑每步四帧，正背跑每步两帧。
+function sprite(a,x=a.x-camera,y=a.y,h=a.h,opacity=1){
+ let dir=a.dir,f=0,id=a.id;
+ if(typeof id==='number'){f=id;id='npc'}
+ else if(id==='monk')f=0;
+ else if(id==='boy'){
+  const vertical=abs(dir)===2,base=dir===-2?4:0;
+  if(a.walk&&a.running){
+   id=vertical?'fieldSprintN':'fieldRun';
+   f=vertical?base+floor(a.gait*2)%4:floor(a.gait*4)%8
+  }else if(vertical){
+   id='fieldRedN';f=base+(a.walk?floor(a.dist/28)%4:0)
+  }else if(a.walk){
+   id='fieldWalk';f=1+floor(a.dist/29)%6
+  }else id='fieldIdle'
+ }
+ else if(abs(dir)===2){id+='N';f=(dir<0?4:0)+(a.walk?floor(a.dist/28)%4:0)}
+ else f=a.walk?1+floor(a.dist/29)%6:0;
+ const [sx,sy,w,h0,ax,ay,body]=ATLAS[id][f];
+ const levels=spriteLevels[id],r=h/body;
+ const level=levels?clamp(floor(Math.log2(1/r)),0,levels.length-1):0;
+ const src=levels?levels[level]:img[id],k=1/(1<<level);
+ c.save();c.globalAlpha=opacity;c.translate(x,y);
+ if(id==='fieldIdle'){
+  // 近脚压在身下，远脚向前半步。左右朝向同时镜像落点。
+  shadeAt(-dir*h*.012,-h*.004,h*.147);
+  shadeAt(dir*h*.041,-h*.024,h*.132)
+ }else if(a.running){
+  c.save();c.globalAlpha*=.94-.48*(a.gait%1);
+  shadeAt(0,0,h*.32);c.restore()
+ }else shadeAt(0,0,h*.38);
+ if(practicum&&a===hero&&scene==='hill'&&mode==='walk'&&!a.walk&&stats.hp<=35){
+  const breath=.5+.5*sin(t*2.8);
+  c.rotate((dir<0?-1:1)*(.044+.017*breath));
+  c.scale(1,.972-.014*breath)
+ }
+ c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+ c.scale((dir===-1?-1:1)*r,r*(a.walk?1:1+.0035*sin(t*3+a.x*.1)));
+ c.drawImage(src,sx*k,sy*k,w*k,h0*k,-ax,-ay,w,h0);c.restore()
+}
+function still(id,x,y,h,dir=1){sprite(actor(id,x,y,dir,h))}
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function gridFor(ok,bottom=H-32){
+ const cells=new Map();
+ for(let y=32;y<=bottom;y+=16)for(let x=16;x<1280;x+=16)if(ok(x,y))cells.set(y*1280+x,{x,y,adj:[]});
+ for(const [id,a] of cells)for(const dx of [-16,0,16])for(const dy of [-16,0,16]){
+  const b=cells.get(id+dy*1280+dx);
+  if(b&&(dx||dy)&&(!dx||!dy||cells.has(id+dx)&&cells.has(id+dy*1280)))a.adj.push(b)
+ }
+ return {ok,cells:[...cells.values()]}
+}
+let searchInfo=null;
+function route(grid,from,to){
+ const nearest=(prev,a)=>dist(a,from)<dist(prev,from)?a:prev;
+ const first=grid.cells.reduce(nearest),q=[first],parent=new Map([[first,null]]);
+ let last=first;
+ for(let head=0;head<q.length;head++){
+  const a=q[head];
+  if(dist(a,to)<dist(last,to))last=a;
+  if(dist(a,to)<9)break;
+  for(const b of a.adj)if(!parent.has(b)){parent.set(b,a);q.push(b)}
+ }
+ const path=[];
+ for(let p=last;p&&p!==first;p=parent.get(p))path.push(p);
+ searchInfo={grid,discovered:parent.size,steps:path.length};
+ return path // 由终点回溯，逐次弹出下一步
+}
+function lane(paths,x,y){
+ return paths.some(([ax,ay,bx,by,r])=>{
+  const dx=bx-ax,dy=by-ay,k=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy));
+  return Math.hypot(ax+k*dx-x,ay+k*dy-y)<r
+ })
+}
+function locate(e){
+ let r=canvas.getBoundingClientRect();mouse=[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]
+}
+
+const titles={forest:'伏魔山 · 林径',hill:'伏魔山 · 山腰',pass:'伏魔洞外',cave:'伏魔洞',foot:'伏魔山脚',map:'江北',well:'月河村'};
+const tracks={hills:'山径',combat:'初阵',mercy:'回首',hollow:'古镜',memory:'故国',terror:'饕餮',grief:'冰丝',lute:'帐中琵琶'};
+const camera=0,keys=new Set(),slot='fms.chapter1.v1';
+let t=0,entered=0,now=0,mouse=[-20,-20],hot=[],paused=false,muted=false,mode='home',
+ label='',until=0,scene='forest',hero,teacher,grid,path=[],target=null,points=[],
+ done,anim,lineNow,shade=0,caption='',sky=0,omen=0,giant=0,veilIce=0,lying=0,spirit=0,bloom=0,
+ fightInfo=null,overlay='',audioOn=false,trackName='',scoreGain=1,stats,continueData=null;
+const elapsed=()=>t-entered;
+try{continueData=JSON.parse(localStorage.getItem(slot))}catch{}
+let reviewing=false,titleSelection=0;
+function save(n){
+ if(reviewing)return;
+ continueData={n,seconds:floor(playSeconds),stats:JSON.parse(JSON.stringify(stats))};
+ try{localStorage.setItem(slot,JSON.stringify(continueData))}catch{}
+}
+function resumeScore(){
+ const a=sounds[trackName];
+ if(a?.paused&&!muted&&!document.hidden&&a.hasAttribute('src'))a.play().catch(()=>{})
+}
+function score(id){
+ if(trackName===id)return;
+ trackName=id;
+ if(!id)return;
+ const a=sounds[id];
+ if(id==='lute'&&!a.hasAttribute('src'))a.src='leixia/lute.mp3';
+ a.loop=true;a.currentTime=0;a.volume=0;
+ resumeScore()
+}
+function mix(dt){
+ // 从章节、回看或课堂练习返回封面时恢复山径，保留听曲页的选曲。
+ if(mode==='home'&&overlay!=='music'&&trackName!=='hills')score('hills');
+ for(const k of Object.keys(tracks)){
+  const a=sounds[k],want=muted||document.hidden?0:(k===trackName ? .36*scoreGain : 0);
+  a.volume=clamp(a.volume+clamp(want-a.volume,-dt*.45,dt*.4));
+  if(!want&&a.volume<.001&&!a.paused)a.pause()
+ }
+}
+function tune(){
+ muted=!muted;
+ if(!muted)resumeScore();
+ if(muted)for(const a of Object.values(sounds))a.pause()
+}
+function waitFor(s){
+ if(s==='talk')journal.remember(lineNow);
+ if(s==='walk')journal.arrive();
+ clearMotionInput();set(s);return new Promise(res=>done=res)
+}
+async function askChoice(prompt,labels){
+ lineNow=[0,prompt,null,'choice',{labels,index:0}];
+ scoreGain=.77;
+ const value=await waitFor('talk');
+ scoreGain=1;
+ return value
+}
+function pickChoice(index){
+ if(mode!=='talk'||lineNow[3]!=='choice')return;
+ fx('paper',.07);finish(index)
+}
+function finish(value){
+ // 存档石只打开行记，保留当前正在等待的行走事件。
+ if(value==='stone'&&mode==='walk'&&!reviewing){toggle('journal');return}
+ const f=done;done=null;set('busy');if(f)f(value)
+}
+function play(sec,paint=()=>{}){anim={sec,paint};return waitFor('anim')}
+async function say(...lines){
+ for(const l of lines){
+  lineNow=l;scoreGain=.77;
+  await waitFor('talk')
+ }
+ scoreGain=1
+}
+const j=(s,f=0)=>[f,s],m=(s,f=3)=>[f,s],v=(s,name='村妇')=>[6,s,name];
+async function move(a,x,y,duration){
+ const from={x:a.x,y:a.y},dx=x-from.x,dy=y-from.y,len=Math.hypot(dx,dy);
+ if(len<1)return;
+ a.dir=abs(dx)>abs(dy)||a===teacher?Math.sign(dx)||1:dy>0?2:-2;
+ const d=a.dist||0;
+ if(a===teacher){
+  // 步长按投影后的身高计算。斜着上坡时也在整步停下。
+  const steps=max(1,Math.round(len/(masterHeight()*.385)));
+  const firstFoot=a.step||0;
+  a.walk=true;
+  await play(max(duration||len/275,steps*.31),p=>{
+   const q=p-sin(2*PI*p)*.025;
+   a.x=from.x+dx*q;a.y=from.y+dy*q;a.dist=d+len*q;
+   a.step=firstFoot+steps*q
+  });
+  a.step=firstFoot+steps;a.walk=false;
+  return
+ }
+ a.walk=true;
+ await play(duration||len/275,p=>{a.dist=d+p*len;a.x=from.x+dx*p;a.y=from.y+dy*p});
+ a.walk=false
+}
+function pos(x,y,dir=-1){return {x,y,dir,h:137,walk:false,dist:0,pose:0,alpha:1}}
+async function enter(id,x,y,dir,music,setup=()=>{},fade=.42){
+ await openScene(id,fade);
+ retainPictures([...traveler,...scenePictures[id]]);
+ leixia.releaseArt();
+ scene=id;teacher=null;giant=sky=omen=lying=spirit=bloom=veilIce=0;caption='';
+ hero=actor('boy',x,y,dir,135);hero.alpha=1;grid=gridFor(walkable[id]);points=[];path=[];target=null;
+ setup();practicum?.trail.enter();score(music);
+ await play(fade,p=>shade=1-ease(p))
+}
+const poi=(id,name,x,y,w,h,range=91,auto=false)=>({id,name,x,y,w,h,range,auto});
+const within=a=>dist(hero,a)<=a.range;
+const at=(x,y)=>points.find(a=>abs(x-a.x)<a.w&&y>=a.y-a.h&&y<a.y+35);
+const near=()=>points.filter(within).sort((a,b)=>dist(hero,a)-dist(hero,b))[0];
+function toggle(id){
+ if(overlay==='journal')journal.hideMemo();
+ if(scene==='leixia'&&mode==='walk'&&id==='course'&&!overlay){practicum.open(leixia.exercise);return}
+ if(id==='journal'&&overlay!=='journal')journal.open();
+ if(practicum&&id==='course'&&!overlay&&mode==='walk'&&scene==='town'&&moonStage===3){
+  practicum.open(8);return
+ }
+ if(practicum&&id==='course'&&!overlay&&mode==='walk'&&scene==='map'){
+  practicum.openTrail();return
+ }
+ if(practicum?.seal.available&&id==='course'&&!overlay&&scene==='cave'){
+  practicum.open(4);return
+ }
+ if(practicum&&id==='course'&&!overlay&&['forest','hill'].includes(scene)){
+  practicum.open(practicum.bagTask);return
+ }
+ if(!['walk','battle','home','end','talk'].includes(mode))return;
+ 
+ if(!overlay&&mode==='talk'&&id!=='music'&&scene!=='leixia')return;
+ clearMotionInput();hot=[];
+ if(!overlay&&id==='course'&&scene==='tunnels'){
+  if(!grotto.lit){practicum.open(9);return}
+  grotto.begin()
+ }
+ if(overlay==='music'&&id==='music'){score(audioOn);audioOn=false}
+ else if(id==='music'){audioOn=trackName;score('hills')}
+ overlay=overlay===id?'':id
+}
+function closeSheet(){
+ if(overlay==='practice')practicum.stopRoad();
+ if(overlay==='practice'&&journal.back())return;
+ if(overlay)toggle(overlay)
+}
+function next(){
+ if(overlay){closeSheet();return}
+ if(practicum?.pending)return;
+ if(mode==='home')titleChapters[titleSelection][2]();
+ else if(mode==='end'){set('home');score('')}
+ else if(mode==='talk'){
+  if(lineNow[3]==='digits')return;
+  if(scene==='leixia'&&leixia.offerExercise())return;
+  if(lineNow[3]==='choice')return pickChoice(lineNow[4].index);
+  fx('paper',.07);finish()
+ }
+ else if(mode==='walk'){if(scene==='tunnels'&&grotto.blocked){if(!grotto.busy)practicum.open(9);return}const a=near();if(a)finish(a.id)}
+ else if(mode==='battle')finish(1)
+}
+canvas.onpointermove=e=>{
+ locate(e);
+ if(mode==='home'&&!overlay&&!practicum?.pending){
+  const index=chapterAtPointer();
+  if(index>=0)titleSelection=index
+ }
+};
+canvas.onpointerleave=()=>mouse=[-30,-30];
+canvas.onpointerdown=e=>{
+ if(e.button!==0||practicum?.pending)return;e.preventDefault();canvas.focus();locate(e);
+ for(const a of hot.slice().reverse())if(over(a.x,a.y,a.w,a.h)){a.cb();return}
+ if(overlay)return;
+ if(mode==='talk'&&!['choice','lots'].includes(lineNow[3]))next();else if(mode==='walk')clickWalk(...mouse)
+};
+window.addEventListener('keydown',e=>{
+ if(e.metaKey||e.altKey||e.ctrlKey)return;
+ const k=e.key.toLowerCase();
+ if(k.startsWith('arrow')||[' ','enter','a','s','d','w'].includes(k))e.preventDefault();
+ if(e.repeat||practicum?.pending)return;
+ if(scene==='tunnels'&&mode==='walk'&&grotto.busy&&!overlay&&!['m','f'].includes(k))return;
+ if(overlay==='dream'){
+  if(k==='escape'||k==='b')practicum.dream.exit();
+  if(k==='m')tune();
+  return
+ }
+ if(!overlay&&mode==='talk'&&lineNow[3]==='lots'){
+  if(k==='k'){practicum.open(8);return}
+  if(k==='escape'){finish('leave');return}
+ }
+ if(!overlay&&k==='k'&&scene==='inn'&&mode==='talk'&&lineNow[3]==='choice'){
+  practicum.open(stats.dreamStone?7:6);return
+ }
+ if(overlay==='bag'&&k==='k'&&practicum){practicum.openBag();return}
+ if(overlay==='journal'&&journal.keyPress(k)){if(k==='/')e.preventDefault();return}
+ if(overlay==='practice'&&practicum.key(k))return;
+ if(k==='m'){tune();return}
+ if(k==='f'){full();return}
+ if(overlay==='course'&&scene==='tunnels'&&[' ','enter','arrowright'].includes(k)){grotto.step();return}
+ if(overlay){if(['escape',' ','enter','b','k','p'].includes(k))closeSheet();return}
+ if(scene==='leixia'&&mode==='walk'&&k==='escape'){finish('home');return}
+ if(mode==='talk'&&scene==='leixia'&&leixia.key(k))return;
+ if(k==='k'&&mode==='talk'&&scene==='cave'&&practicum?.seal.available){
+  practicum.openMirrorLesson();return
+ }
+ if(mode==='home'){
+  if(practicum){
+   if(k==='k'){practicum.open(1);return}
+   if(k.startsWith('arrow')){
+    practicum.move(k==='arrowleft'||k==='arrowup'?-1:1);return
+   }
+  }
+  const count=titleChapters.length;
+  if(k==='arrowleft'||k==='arrowup')titleSelection=(titleSelection+count-1)%count;
+  if(k==='arrowright'||k==='arrowdown')titleSelection=(titleSelection+1)%count;
+  if(k==='escape')toggle('options');
+  if([' ','enter','e'].includes(k))next();
+  if(k==='p')toggle('journal');
+  return
+ }
+ if(k==='p'&&(mode==='home'||mode==='end'||mode==='walk'&&!reviewing)){toggle('journal');return}
+ if(k==='g'&&mode==='walk'&&['wood','stream','leixia'].includes(scene)){showWay();return}
+ if(k==='b'&&['walk','battle'].includes(mode)){toggle('bag');return}
+ if(k==='k'&&['walk','battle'].includes(mode)){scene==='tunnels'?toggle('course'):practicum.openCourseList();return}
+ if(mode==='talk'&&lineNow[3]==='choice'){
+  const state=lineNow[4],n=state.labels.length;
+  if(['arrowleft','a','arrowright','d'].includes(k)){
+   state.index=(state.index+(['arrowleft','a'].includes(k)?-1:1)+n)%n;return
+  }
+  if(/^[1-9]$/.test(k)&&+k<=n){pickChoice(+k-1);return}
+  if(k==='escape'){pickChoice(n-1);return}
+ }
+ if(mode==='talk'&&lineNow[3]==='element'){
+  const n=elements.length;
+  if(['arrowleft','a','arrowright','d'].includes(k)){
+   stats.element=(stats.element+(['arrowleft','a'].includes(k)?-1:1)+n)%n;return
+  }
+  if(/^[1-5]$/.test(k)){stats.element=+k-1;next();return}
+ }
+ if([' ','enter','e'].includes(k)){next();return}
+ if(mode==='battle'&&['1','2','3'].includes(k)){
+  if(k!=='2'||stats.mp>=7)finish(+k);
+  return
+ }
+ if(mode==='walk')pressDirection(k)
+});
+window.addEventListener('keyup',e=>releaseDirection(e.key.toLowerCase()));
+window.addEventListener('blur',()=>clearMotionInput());
+document.addEventListener('visibilitychange',()=>{
+ clearMotionInput();syncFrames();
+ if(document.hidden)Object.values(sounds).forEach(a=>a.pause());
+ else resumeScore()
+});
+// 由首次手势解锁媒体播放，后续场景可异步换曲。
+function prime(){
+ resumeScore();
+ for(const id of Object.keys(tracks)){
+  const a=sounds[id]; if(id===trackName||!a?.paused||!a.hasAttribute('src'))continue;
+  a.volume=0;
+  a.play().then(()=>{if(trackName!==id||muted){a.pause();a.currentTime=0}}).catch(()=>{})
+ }
+ canvas.removeEventListener('pointerdown',prime,true);
+ window.removeEventListener('keydown',prime,true)
+}
+canvas.addEventListener('pointerdown',prime,true);
+window.addEventListener('keydown',prime,true);
+// 触摸设备可能要等手指抬起才允许播放。
+canvas.addEventListener('pointerup',resumeScore);
+// 始终只挂一个动画请求。退出编辑器、切回页面时从当前时刻重新计时。
+let frameId=null,framesStarted=false,nextFrame=0;
+function startFrames(){framesStarted=true;syncFrames()}
+function syncFrames(){
+ if(frameId!==null)cancelAnimationFrame(frameId);
+ frameId=null;now=nextFrame=0;
+ if(framesStarted&&!document.hidden&&!practicum.editing)frameId=requestAnimationFrame(frame)
+}
+function frame(ms){
+ frameId=null;
+ if(document.hidden||practicum.editing)return;
+ frameId=requestAnimationFrame(frame);
+ // 低频刷新封面和对话，行走、战斗及演出仍按实际时间推进。
+ const fps=overlay==='dream'?60:overlay?30:mode==='home'||mode==='end'?20:mode==='talk'?30:60;
+ const interval=1000/fps;
+ if(ms+1<nextFrame&&nextFrame-ms<interval)return;
+ if(!nextFrame||Math.abs(ms-nextFrame)>=interval)nextFrame=ms;
+ nextFrame+=interval;
+ const dt=now?clamp((ms-now)/1000,0,.055):0;now=ms;
+ if(!overlay){
+  t+=dt;
+  if(!reviewing&&!['home','end','busy'].includes(mode))playSeconds+=dt;
+  if(mode==='walk')travel(dt);
+  else if(mode==='anim'){const p=clamp(elapsed()/anim.sec);anim.paint(p);if(p>=1)finish()}
+ }
+ if(overlay==='dream')practicum.dream.advance(dt);
+ mix(dt);hot=[];if(mode!=='busy')paint();
+ canvas.style.cursor=hot.some(a=>over(a.x,a.y,a.w,a.h))||(!overlay&&(mode==='talk'||mode==='walk'&&pointedObject()))?'pointer':'default'
+}
+
+// 离线网页按块读入。浏览器解析到封面就能运行菜单，未用的图片只保存文本。
+const pictureJobs=new Map(),awaitingSource=new Map();
+const spriteSheets=new Set(['fieldIdle','fieldWalk','fieldRedN','fieldRun','fieldSprintN','fieldRise','fieldStrike']);
+const traveler=['fieldIdle','fieldWalk','fieldRedN','travelFaces'];
+const moving=['fieldRun','fieldSprintN'];
+const master=['ridgeMaster','ridgeFaces','ridgeWalk'];
+const battle=['cast','fieldStrike','valley'];
+const villagers=['folkPlain','localsPlain','backsPlain','heKeeper','aman'];
+const snow=['xueFace','xueWalk','xueStair'];
+const riverPair=[...snow,'kneel','tears','banks'];
+const scenePictures={
+ forest:['forestGlade','loopTrail',...master,...moving,'coffer',...battle],
+ hill:['summitTrail',...master,...moving,'coffer',...battle],
+ pass:['valley',...master,...moving,'fieldRise'],
+ cave:['vault','opening','cast',...master,...moving],
+ foot:['opening','cast',...moving],map:['valley','cast',...moving],
+ well:['valley','folkPlain','cast',...moving],
+ town:['plainTown',...villagers,...moving],
+ falls:['yuehe',...villagers,...moving],
+ shop:['clinic','prayingGirlPlain','lotGirls',...villagers],
+ inn:['heInn','dreamYouth','dreamSteps',...villagers,...snow,'yuehe'],
+ room:['yuehe','aman',...snow],
+ wood:['yuehe','coffer','cast','fieldStrike','moonGrotto',...moving],
+ tunnels:['moonGrotto','coffer','cast',...moving],
+ altar:['yuehe',...snow,...villagers,...moving],
+ deep:[...riverPair,'carp','fieldRise','fieldStrike',...moving],
+ stream:['underpass','coffer','cast',...snow,...moving],
+ light:[...riverPair],journey:['valley','banks',...snow],
+ returning:['dryStreet','carp','rest','fieldStrike','ringGuard','ringDance',...riverPair,...villagers,...moving],
+ planks:[...riverPair,'xueTurn','xueBridge','xueFarewell']
+};
+function streamMedia(){
+ for(const name of Object.keys(tracks)){
+  const audio=sounds[name]=new Audio();
+  audio.preload='none';audio.volume=0
+ }
+ window.acceptMedia=(name,audio)=>{
+  const block=document.currentScript.previousElementSibling;
+  if(audio){
+   const player=sounds[name]??=new Audio();
+   player.src=block.textContent;
+   if(trackName===name)resumeScore()
+  }else{
+   M[name]=block.textContent;
+   awaitingSource.get(name)?.();
+   awaitingSource.delete(name)
+  }
+  block.remove();
+  document.currentScript.remove()
+ };
+ document.addEventListener('DOMContentLoaded',()=>{
+  for(const resolve of awaitingSource.values())resolve();
+  awaitingSource.clear();delete window.acceptMedia
+ },{once:true})
+}
+function pictureSource(name){
+ return ['dreamYouth','dreamSteps','lotGirls','moonGrotto'].includes(name)?name+'.webp':M[name]
+}
+function picture(name){
+ if(img[name])return Promise.resolve();
+ if(pictureJobs.has(name))return pictureJobs.get(name);
+ const job=(async()=>{
+  if(!pictureSource(name)&&document.readyState==='loading')await new Promise(resolve=>awaitingSource.set(name,resolve));
+  const src=pictureSource(name);
+  if(!src)throw Error('缺少图片 '+name);
+  const pic=new Image();
+  pic.decoding='async';pic.src=src;
+  await pic.decode();
+  img[name]=pic;
+  if(spriteSheets.has(name))prepareSprite(name,ATLAS[name][0][6]);
+ })().finally(()=>pictureJobs.delete(name));
+ pictureJobs.set(name,job);
+ return job
+}
+// 淡出结束再清理旧场景，回访时沿用本地地址重新解码。
+function retainPictures(names){
+ const keep=new Set(['sunsetEnsemble',...names]);
+ for(const name of Object.keys(img)){
+  if(keep.has(name))continue;
+  delete spriteLevels[name];
+  delete img[name]
+ }
+}
+function sceneReady(id){
+ return Promise.all([...traveler,...scenePictures[id]].map(picture))
+}
+async function openScene(id,fade){
+ const ready=sceneReady(id);
+ // 切换地图时让解码与原来的淡出同时进行，首屏保留选中的章目。
+ if(shade<1){
+  await Promise.all([ready,play(fade,p=>shade=ease(p))]);
+  return
+ }
+ const hint=document.getElementById('loading');
+ const timer=setTimeout(()=>{hint.textContent='正在进入'+(titles[id]||'故事')+'…'},250);
+ try{await ready}finally{
+  clearTimeout(timer);hint.textContent=''
+ }
+}
+async function showCover(cover){
+ streamMedia();
+ await Promise.all([cover.decode(),window.openingTribute?.finished,document.fonts.load('64px "TZH Chapter Calligraphy"','起承转结').catch(()=>[])]);
+ await window.openingTribute?.playMovie();
+ img.sunsetEnsemble=cover;
+ set('home');score('hills');paint();cover.remove();
+ await window.openingTribute?.reveal();
+ startFrames();
+ practicum?.resume();
+}
+
+// 方向键连按后保持第二次按下。鼠标的奔跑状态只属于本次寻路。
+let lastPress=null,lastClick=null,runKey='',runPath=false;
+function clearMotionInput(){
+ keys.clear();lastPress=lastClick=null;runKey='';runPath=false
+}
+function pressDirection(k){
+ if(!['arrowright','arrowleft','arrowup','arrowdown','w','a','s','d'].includes(k))return;
+ const at=performance.now();
+ if(lastPress?.key===k&&at-lastPress.at<=330)runKey=k;
+ keys.add(k);lastPress={key:k,at};lastClick=null
+}
+function releaseDirection(k){
+ keys.delete(k);
+ if(k===runKey)runKey=''
+}
+async function roam(...list){
+ clearMotionInput();points=list;path=[];target=null;hero.walk=hero.running=false;
+ const id=await waitFor('walk');
+ clearMotionInput();hero.walk=hero.running=false;path=[];target=null;points=[];return id
+}
+function pointedObject(){
+ if(scene==='leixia')return at(mouse[0],mouse[1]+leixia.cameraY());
+ return at(...(scene==='tunnels'?grotto.local(...mouse):mouse))
+}
+function clickWalk(x,y){
+ if(scene==='leixia')y+=leixia.cameraY();
+ if(scene==='tunnels'){
+  if(grotto.blocked){if(!grotto.busy)practicum.open(9);return}
+  [x,y]=grotto.local(x,y)
+ }
+ const stamp=performance.now();
+ runPath=!!lastClick&&stamp-lastClick.stamp<=360&&Math.hypot(x-lastClick.x,y-lastClick.y)<46;
+ lastClick={x,y,stamp};lastPress=null;
+ target=at(x,y);
+ if(target&&within(target)){finish(target.id);return}
+ if(scene==='tunnels'&&target?.id==='altar'){
+  const trail=grotto.follow();if(trail){path=trail;return}
+ }
+ path=practicum&&scene==='map'?practicum.trail.routeTo(target||{x,y}):route(grid,hero,target||{x,y})
+}
+// 步相每增加 1，左右脚交换一次。声音与姿势共用落脚时刻。
+function stride(distance,running,length){
+ const start=!hero.running&&running;
+ hero.running=running;
+ if(start)hero.gait=0;
+ const before=hero.gait||0;
+ hero.gait=before+distance/length;
+ if(start||floor(hero.gait)!==floor(before)){
+  const right=floor(hero.gait)%2;
+  fx('step'+right,running ? (right ? .26 : .30) : .13,running ? (right ? 1.09 : 1.04) : 1)
+ }
+}
+function travel(dt){
+ if(scene==='tunnels'&&grotto.tick(dt))return;
+ const dx=+(keys.has('arrowright')||keys.has('d'))-+(keys.has('arrowleft')||keys.has('a')),
+ dy=+(keys.has('arrowdown')||keys.has('s'))-+(keys.has('arrowup')||keys.has('w'));
+ const run=dx||dy?!!runKey:runPath;
+ const speed=(scene==='tunnels'?158:scene==='map'||scene==='leixia'&&leixia.onRoad?198:260)*(run?1.62:1);
+ const from=hero.dist;
+ hero.walk=false;
+ if(dx||dy){
+  path=[];target=null;runPath=false;
+  // 跑动时一个慢帧可能跨过整格，分小段检查边界。
+  const n=max(1,Math.ceil(speed*dt/10)),len=speed*dt/(n*Math.hypot(dx,dy));
+  for(let i=0;i<n;i++){
+   const x=hero.x+dx*len,y=hero.y+dy*len;
+   if(grid.ok(x,y))walk(hero,x,y,dt/n,speed);
+   else if(dx&&grid.ok(x,hero.y))walk(hero,x,hero.y,dt/n,speed);
+   else if(dy&&grid.ok(hero.x,y))walk(hero,hero.x,y,dt/n,speed);
+   else break
+  }
+ }else{
+  let budget=dt*speed;
+  while(path.length&&budget>.001){
+   const a=path[path.length-1],d=dist(hero,a);
+   if(walk(hero,a.x,a.y,budget/speed,speed))path.pop();
+   budget-=max(.5,d)
+  }
+ }
+ hero.walk=hero.dist>from;
+ if(hero.walk)stride(hero.dist-from,run,speed*(run ? .205 : .29));
+ else hero.running=false;
+ if(practicum?.trail.tick(dt))return;
+ if(scene==='leixia'){leixia.follow(dt);if(overlay)return}
+ else if(typeof river!=='undefined'&&river?.trail&&moonStage>=9)followRiver();
+ const event=points.find(a=>a.auto&&within(a))||(target&&within(target)?target:null);
+ if(event){finish(event.id);return}
+ if(!path.length){target=null;runPath=false}
+}
+async function runTo(x,y){
+ const dx=x-hero.x,dy=y-hero.y,len=Math.hypot(dx,dy);
+ if(len<1)return;
+ if(len<58)return move(hero,x,y,.22);
+ const startX=hero.x,startY=hero.y,steps=max(2,Math.round(len/81));
+ hero.dir=abs(dx)>abs(dy)?Math.sign(dx):dy>0?2:-2;
+ await play(.09);
+ let previous=0;
+ hero.walk=true;
+ await play(steps*.21,p=>{
+  // 最后一步缩短，双脚落稳才切换站姿。
+  const q=p<.8?p*10/9:1-(1-p)**2/.36;
+  const moved=(q-previous)*len;
+  hero.x=startX+dx*q;hero.y=startY+dy*q;hero.dist+=moved;
+  stride(moved,true,len/steps);previous=q
+ });
+ hero.walk=hero.running=false;
+ await play(.13)
+}
+
+// 两个版本共用的伏魔山人物和场景。动作锚点以单格左上角为原点。
+const masterStances=[
+ ['ridgeMaster',0,188,484],['ridgeMaster',1,173,483],
+ ['ridgeMaster',2,173,482],['ridgeMaster',3,194,483]
+];
+const masterStride=[
+ ['ridgeWalk',0,188,487],['ridgeWalk',1,189,486],
+ ['ridgeWalk',2,189,486],['ridgeWalk',3,187,487],
+ // 反向摆臂的跨步取自动作图，避免左右两步都摆同一只手。
+ ['ridgeMaster',6,188,492],['ridgeWalk',5,192,483],
+ ['ridgeWalk',6,191,485],['ridgeWalk',7,187,484]
+];
+function masterHeight(){
+ return scene==='hill'?113:scene==='forest'?132:151
+}
+function drawMaster(a){
+ const h=masterHeight(),dir=a.dir<0?-1:1;
+ const [sheet,frame,ax,ay]=a.walk?masterStride[floor(a.step*4+2.5)%8]
+  :masterStances[a.waiting?1:a.turning?3:a.pose?2:0];
+ const r=h/(a.walk&&sheet==='ridgeMaster'?484:474);
+ c.save();c.globalAlpha=a.alpha;c.translate(a.x,a.y);
+ shadeAt(0,0,h*.38);
+ c.scale(dir*r,r);
+ c.imageSmoothingQuality='high';
+ c.drawImage(img[sheet],frame%4*384,floor(frame/4)*512,384,512,-ax,-ay,384,512);
+ c.restore()
+}
+function face(i,x,y,w){
+ const sheet=i>=3&&i<=5?img.ridgeFaces:img.travelFaces;
+ const size=sheet.width/3;
+ c.drawImage(sheet,i%3*size,0,size,sheet.height,x,y,w,w)
+}
+
+// 躺下时按躯干定位，起身后按前脚掌定位。接触阴影始终贴着地面。
+function drawRising(h,pose=lying,dir=1){
+ const [sx,sy,w,bh,ax,ay,body]=ATLAS.fieldRise[pose-1];
+ const r=h/body;
+ c.save();c.translate(hero.x,hero.y);
+ c.scale(dir,1);
+ c.save();c.globalAlpha*=.48;
+ if(pose<=3){
+  shadeAt(-h*.08,0,h*(pose===3 ? .34 : .46));
+  shadeAt(h*.32,0,h*.22)
+ }else{
+  shadeAt(-h*.13,0,h*.20);
+  shadeAt(h*.12,-h*.01,h*.18)
+ }
+ c.restore();
+ c.imageSmoothingQuality='high';
+ c.drawImage(spriteLevels.fieldRise[1],sx/2,sy/2,w/2,bh/2,-ax*r,-ay*r,w*r,bh*r);
+ c.restore()
+}
+
+// 从空场景预取一张小型亮度表，脚下光照在相邻采样点间平滑过渡。
+const groundLight=new WeakMap();
+function sunlightAt(source,x,y){
+ const w=40,h=23;
+ let values=groundLight.get(source);
+ if(!values){
+  const map=document.createElement('canvas');
+  map.width=w;map.height=h;
+  const ctx=map.getContext('2d');
+  ctx.imageSmoothingQuality='high';
+  ctx.drawImage(source,0,0,w,h);
+  const pixels=ctx.getImageData(0,0,w,h).data;
+  values=new Float32Array(w*h);
+  for(let i=0;i<values.length;i++){
+   const k=i*4,light=.30*pixels[k]+.59*pixels[k+1]+.11*pixels[k+2];
+   values[i]=ease(clamp((light-67)/145))
+  }
+  groundLight.set(source,values)
+ }
+ const u=clamp(x*w/W-.5,0,w-1),v=clamp(y*h/H-.5,0,h-1);
+ const col=min(w-2,floor(u)),row=min(h-2,floor(v)),i=row*w+col;
+ const top=values[i]+(values[i+1]-values[i])*(u-col);
+ const bottom=values[i+w]+(values[i+w+1]-values[i+w])*(u-col);
+ return top+(bottom-top)*(v-row)
+}
+const gladeMix=()=>scene==='forest'&&teacher?ease(clamp((teacher.alpha-.27)/.46)):0;
+function mountainLight(x,y){
+ if(scene==='hill')return sunlightAt(img.summitTrail,x,y);
+ const k=gladeMix();
+ if(k===1)return sunlightAt(img.forestGlade,x,y);
+ const trailLight=sunlightAt(img.loopTrail,x,y);
+ return k?trailLight*(1-k)+sunlightAt(img.forestGlade,x,y)*k:trailLight
+}
+// 白光最亮时从对话近景切换到远处的环形林道。
+function mountainBackdrop(key){
+ const glade=gladeMix();
+ if(glade<1)c.drawImage(key==='forest'?img.loopTrail:img.summitTrail,0,0,W,H);
+ if(glade>0){
+  c.save();c.globalAlpha=glade;c.drawImage(img.forestGlade,0,0,W,H);c.restore()
+ }
+}
+// 以鞋底为轴，投影随动作改变，方向与草坡树影一致。
+function mountainShadows(h){
+ if(scene!=='forest'&&scene!=='hill')return;
+ function project(a,draw){
+  c.save();
+  // 在画布外绘制轮廓，仅让其投影落入画面，无需 Canvas filter。
+  c.translate(-W*2,0);
+  c.shadowOffsetX=W*2;
+  c.shadowColor='#18221c';
+  c.shadowBlur=3;
+  c.translate(a.x,a.y);
+  c.transform(1,0,-.55,-.38,0,0);
+  c.translate(-a.x,-a.y);
+  c.globalCompositeOperation='multiply';
+  draw(a.alpha*(.13+.24*mountainLight(a.x,a.y)));
+  c.restore()
+ }
+ if(teacher)project(teacher,alpha=>drawMaster({...teacher,alpha}));
+ project(hero,alpha=>sprite(hero,hero.x,hero.y,h,alpha))
+}
+
+const trail=[[215,661,373,467,99],[373,467,766,342,86],[766,342,964,277,59],[964,277,1117,163,56]];
+// 林径两侧都能登顶。上下草坡之间留出岩壁，点击坡上的目标时也必须绕行。
+const fork=[
+ [641,676,625,601,85],[625,601,406,533,74],[406,533,219,447,58],
+ [219,447,139,355,47],[139,355,127,307,42],[127,307,226,206,45],
+ [226,206,362,165,42],[362,165,548,198,43],
+ [625,601,826,552,77],[826,552,1014,500,65],[1014,500,1160,354,46],
+ [1160,354,1095,265,41],[1095,265,990,207,42],[990,207,856,171,38],
+ [856,171,708,190,38],[405,204,815,200,44],[540,224,723,221,39],
+ [655,193,646,124,37]
+];
+// 山腰仅中央的石阶可以向上走，右侧树丛隔开下方木箱和师父。
+const summit=[
+ [89,494,376,551,67],[376,551,542,570,73],[542,570,666,532,77],
+ [666,532,908,534,55],[908,534,989,565,38],
+ [670,506,666,391,80],[666,391,661,274,67],[661,274,672,218,58],
+ [606,218,758,220,44],[758,220,937,205,32],[937,205,1066,219,44],
+ [1066,219,1216,208,33]
+];
+const road=[[271,570,517,487,107],[517,487,741,431,98],[741,431,729,359,87],[729,359,969,312,92],[969,312,970,254,75],[970,254,1049,193,77]];
+const lanes=l=>(x,y)=>x>49&&x<1232&&y>76&&y<685&&lane(l,x,y);
+const walkable={
+ forest:lanes(fork),hill:lanes(summit),foot:lanes(trail),map:lanes(road),
+ pass:(x,y)=>x>87&&x<1158&&y>456+max(0,452-x)*.16&&y<673-max(0,x-797)*.24,
+ cave:(x,y)=>x>199&&x<1110&&y>417&&y<662,
+ well:(x,y)=>y>207&&y<680&&abs(x-675)<(y>501?190:364)&&Math.hypot(x-720,(y-339)*1.6)>123
+};
+const items=[
+ ['桃木剑','兵器','攻击 +8'],['布帽','头饰','防御 +2'],['铜戒指','饰品','防御 +1'],['洞察光环','法宝','临危可卸去一半伤害'],['金创药','药品','恢复四十点体力']
+];
+const armor=()=>stats.worn.reduce((n,k)=>n+(k===1?2:k===2?1:0),0);
+function equip(k){
+ if(!stats.pack.includes(k))return;
+ if(k===4){
+  if(stats.hp===100){message('体力充足');return}
+  if(practicum)return practicum.consume(k);
+  stats.hp=min(100,stats.hp+40);stats.pack.splice(stats.pack.indexOf(k),1)
+ }else if(k!==0){
+  const i=stats.worn.indexOf(k);
+  if(i>=0)stats.worn.splice(i,1);else stats.worn.push(k)
+ }
+ fx('purse')
+}
+function begin(n,replay=false,checkpoint=null){
+ moonStage=-1;crowd=[];reviewing=replay;
+ playSeconds=checkpoint?.seconds??(n&&!replay?continueData?.seconds||0:0);
+ guide=null;fightInfo=null;
+ stats=checkpoint?.stats??(n&&!replay?JSON.parse(JSON.stringify(continueData.stats)):{hp:100,mp:35,pack:practicum?[0,4,4]:[0,4],worn:[0],wins:0,boxes:[],fox:false});
+ if(replay&&n>0){stats.wins=n===1?1:2;stats.boxes=n===1?[3]:[3,1,2];stats.pack.push(...stats.boxes);stats.worn.push(...stats.boxes);stats.fox=n>5}
+ practicum?.start(checkpoint);
+ hero=actor('boy',500,605,1,129);hero.alpha=1;teacher=null;scene='forest';
+ shade=1;sky=omen=giant=spirit=lying=bloom=veilIce=0;overlay='';until=0;
+ // 封面进入林径或山腰时保留《山径》的播放位置。
+ if(n>1||trackName!=='hills')score('');
+ set('busy');
+ [forest,hill,pass,cave,awake,foot,world,well][n](checkpoint).catch(e=>{console.error(e);set('home');message('请从最近的进度继续')})
+}
+// 共用箱底坐标，画面随纵深缩小，但保留宽松的点击范围。
+const coffers={
+ forest:[{key:3,x:526,y:222,width:41}],
+ hill:[{key:1,x:304,y:494,width:47},{key:2,x:926,y:548,width:48}]
+};
+function availableChests(){
+ return coffers[scene].filter(a=>!stats.boxes.includes(a.key))
+  .map(a=>poi('box'+a.key,'木箱',a.x,a.y,55,72,83,!practicum))
+}
+async function chest(k,met){
+ if(practicum){
+  if(!await practicum.collect(k,k,met))return
+ }else{stats.boxes.push(k);stats.pack.push(k)}
+ fx('purse');
+ await say(v('得到'+items[k][0]+(practicum?' × 1':'')+'。　'+items[k][2]+'。','开启木箱'));
+ message(practicum?'练习 02 已完成　·　B 行囊　K 查看链表':'按 B 打开行囊，随时更换装备')
+}
+async function fight(kind){
+ const music=trackName,cap=kind===1?75:54;
+ score('combat');fx('spark');
+ const f=fightInfo={kind,hp:cap,cap,act:0,p:0};
+ f.act=await waitFor('battle');
+ if(f.act===2)stats.mp-=7;
+ if(f.act===3)stats.mp=min(35,stats.mp+12);
+ fx(f.act===2?'spark':f.act===1?'bamboo':'seal');
+ const hillHit=practicum&&scene==='hill'&&kind===1;
+ await play(hillHit?1.22:.82,p=>{
+  f.p=p;
+  if(hillHit&&p>=.35&&!f.hurt){
+   f.hurt=min(65,stats.hp-1);stats.hp-=f.hurt;fx('bamboo')
+  }
+  if(p>=.4&&f.hp){f.hp=0;fx('spark',.27)}
+ });
+ fightInfo=null;stats.wins++;score(music);fx('purse');
+ message('战斗胜利　·　历练 +23')
+}
+async function forest(checkpoint){
+ if(checkpoint?.manual){
+  await enter('forest',checkpoint.x,checkpoint.y,checkpoint.dir,'hills')
+ }else if(checkpoint){
+  // 旧版课堂存档在左侧林道，随第一只木箱一起迁到上坡。
+  const box=coffers.forest[0];
+  const resume=walkable.forest(checkpoint.x,checkpoint.y)&&dist(checkpoint,box)<=83
+   ?checkpoint:{x:box.x+55,y:box.y+12,dir:-1};
+  await enter('forest',resume.x,resume.y,resume.dir,'hills');
+  message('已回到木箱前　·　按空格开箱')
+ }else{
+ await enter('forest',412,649,1,'hills',()=>{teacher=pos(788,558,-1)},.56);
+ caption='十六年后。雍州伏魔山———';await play(1.72);caption='';
+ await say(m('靖仇————'));
+ await runTo(625,623);
+ await say(m('为师今日，除了带你到此座伏魔山来寻找能让你复国之上古神器外，还要看你修练之成果！'),
+ j('师父，别这样————徒儿………',1),
+ m('为师一直要你好好学鬼谷道术，但你从来一点也不用心！'),
+ m('你今日若连下面的妖物也敌不过，那今后就再也不必叫老夫师父———'));
+ teacher.dir=1;await move(teacher,876,511,.46);
+ await say(j('师父————',1),m('还在嘀咕什么————跟过来！'));
+ fx('seal');await play(.68,p=>{bloom=sin(PI*p);teacher.alpha=1-p});teacher=null;bloom=0;
+ }
+ let met=checkpoint?.met??false;
+ while(true){
+  const where=await roam(...availableChests(),poi('rise','山道',646,120,66,63,47,true),
+   ...(!met?[poi('fight','',1156,342,49,68,94,true),poi('fight','',137,325,49,68,94,true)]:[]));
+  if(where.startsWith('box')){await chest(+where.slice(3),met);continue}
+  if(!met){met=true;await fight(0)}
+  if(where==='rise')break
+ }
+ await hill()
+}
+async function hill(checkpoint){
+ if(!checkpoint)save(1);
+ await enter('hill',checkpoint?.x??425,checkpoint?.y??610,checkpoint?.dir??-2,'hills',()=>{
+  teacher=pos(1014,218,1);
+  teacher.waiting=true
+ });
+ let met=checkpoint?.met??false;
+ if(checkpoint?.medicine)overlay='bag';
+ while(true){
+  const r=await roam(...availableChests(),poi('meet','师父',teacher.x,teacher.y,62,125,239,true),
+   ...(!met?[poi('fight','',668,370,62,64,92,true)]:[]));
+  if(r.startsWith('box')){await chest(+r.slice(3),met);continue}
+  if(!met){met=true;await fight(1)}
+  if(r==='meet')break
+ }
+ await runTo(895,228);hero.dir=1;
+ await say(j('师父、师父，我跟上来了————'));
+ teacher.waiting=false;teacher.dir=-1;teacher.turning=true;
+ await play(.18);teacher.turning=false;
+ await say(m('靖仇————'),
+ m('为师跟你说过几次了………凡要做大事之人，皆要能喜怒不形于色———你在乐个什么？'));
+ score('');
+ await say(j('可是师父…………徒儿………徒儿根本就不想承担什么复兴陈国的大业啊！',1),
+ m('你、你在胡说什么，靖仇————'),
+ m('你祖国被北虏（隋朝）灭国，迄今已二十余年，你父亲十六年前也为了复国大业、壮烈牺牲————'),
+ m('未来复国之望，全寄托在你身上——你方才说那却是什么鬼话？'),
+ j('可、可是————陈国都亡了这么久，大家差不多都忘了，现在要将它复兴，实在没什么意义啊………',1),
+ m('靖仇————你、你、你………'));
+ teacher.dir=1;await play(.62);teacher.dir=-1;
+ await say(m('十六年前，隋虏大将杨素四处搜捕陈国后裔，为师为了救你，牺牲自己唯一的孙儿———你可还记得？'),
+ j('弟、弟子明白—————弟子能有今日，都是师父深恩！',1),
+ m('好，好好～～～～你什么都知，但是刚才那又是什么鬼话—————'),
+ j('对不起……徒儿知错，师父请息怒—————',1),
+ m('哼………今后你再有如此悖言逆辞，为师就与你永远断绝关系，明白了吗？'),j('是的………',1));
+ await move(teacher,1184,209,.95);
+ await runTo(1084,222);
+ await pass()
+}
+async function pass(checkpoint){
+ if(checkpoint?.manual){
+  await enter('pass',checkpoint.x,checkpoint.y,checkpoint.dir,'',()=>{
+   teacher=pos(562,545,1);sky=omen=1
+  })
+ }else{
+ save(2);await enter('pass',259,570,1,'',()=>teacher=pos(444,543,1));
+ await move(teacher,562,545,.59);hero.dir=-2;fx('gate');
+ await play(1.45,p=>{sky=ease(p)});
+ await say(j('啊——————怎么回事……？'),m('哼，这不过是天狗蚀日罢了————'),
+ j('天狗蚀日………？师父，什么是天狗蚀……蚀…………算了。',1));
+ await play(.84,p=>omen=p);
+ await say(j('啊————！',2),m('你又怎么了————'),j('那颗星星好奇怪—————带着尾巴、红色的那一颗！'));
+ hero.dir=1;teacher.dir=-1;
+ await say(m('—————靖仇！'));
+ await runTo(435,557);
+ await say(m('妖星现世不过应验天下不安————此乃隋家将亡，陈国将兴之兆，有何可惧？'),
+ m('区区几个异象，就把你弄得戚戚不宁……万一为师谢世了，在地下要如何安心？'),
+ j('师父………请您……请您别说如此不祥之话……弟子知错了！',1),m('哼—————'));
+ await play(.9);teacher.dir=1;await say(m('…………',4));
+ }
+ await roam(poi('cave','山洞',1072,464,107,236,129,true));
+ hero.dir=1;await say(m('靖仇…………！',4));
+ await runTo(699,541);hero.dir=-1;
+ await say(j('啊————徒儿……徒儿刚才又做错了什么吗？',1));
+ score('mercy');
+ await say(m('呃，不………师父想问你……你是否觉得，为师太严厉了呢？',4),
+ j('师父……师父恩重如山………所以弟子、弟子………',1));
+ await move(teacher,448,572,.79);
+ await say(m('你不须与为师客套————师父怎会看不出你现在的心情十分低落？',4));await play(.74);
+ await move(teacher,825,578,1.9);hero.dir=1;teacher.dir=-1;
+ await say(m('为师也并非喜爱对你如此严厉……你年纪还小，就必须承担这般沉重之责，为师明白你确是十分辛苦！',4),
+ j('师父………我………',1),m('或许为师方才是对你严厉了些——这是为师的不是，望你别太挂在心上。',4),
+ j('不会的………师父！'),m('嗯……那就好！我们走吧。',4));
+ await move(teacher,1034,472,1.15);await say(j('————师父！'));teacher.dir=-1;
+ await say(m('怎了？',4),j('谢谢您………师父！'),m('嗯！',4));
+ await runTo(982,502);await cave()
+}
+async function caveIntro(checkpoint){
+ if(checkpoint?.manual){
+  await enter('cave',checkpoint.x,checkpoint.y,checkpoint.dir,'hollow',()=>teacher=pos(728,421,1))
+ }else{
+ save(3);await enter('cave',396,621,1,'hollow',()=>teacher=pos(526,534,1));
+ await say(m('这就是昆仑古镜………能让你祖国重新复国的五样上古神器之一！',4),
+ j('能够复国的神器……？'),
+ m('是的————古书上记载着中原自古有十大神器：钟、剑、斧、壶、塔、琴、鼎、印、镜、石。',4),
+ m('由书上得知，只要能将这上古十大神器之中的「琴、鼎、印、镜、石」五样聚齐，就能获得天下！',4));
+ await move(teacher,728,421);
+ }
+ await roam(poi('read','师父',728,421,91,172,117,true),poi('read','昆仑镜',876,419,70,147,101,true));
+ await move(hero,949,472);hero.dir=-1;teacher.dir=1;
+ await say(j('收集齐五样神器就能获得天下了呀？真是好神奇！'),m('靖仇，别乱碰————恐怕有机关！'));
+ await play(.55);
+ await say(m('唔………该怎么把它拿下？'),m('你稍候，待老夫研究一下书上是怎记载的————'));
+ await play(.88);
+ await say(j('师父，我们不能直接把它拿下来吗？'),m('唔……不行！恐怕会有什么机关————'));
+ await play(.66);
+ await say(j('师父———我可以问您一个问题吗？',1),m('什么问题？',4),
+ j('十六年前，爹爹他……究竟是怎么死去的？',1),m('………你想知道？',4),j('嗯—————',1),
+ m('好吧，你也已经不小了，那为师就告诉你吧。',4));
+ await play(.66);score('memory');teacher.dir=-1;
+ await say(m('十六年前，师父与你爹号召当时南方遗臣，集结万余人军队于江南起兵，意图复兴你祖国陈国—————',4),
+ m('北虏之君（隋文帝）闻知，立即遣兵南下，而领兵之人，正是昔日灭我大陈之名将杨素————'),
+ m('决战之日，为师与你爹得知对手乃是名将杨素，不敢轻敌，便以所有战力出击———不料那杨素竟只带了二十骑前来！'),
+ j('二十骑———？那爹怎会败给他？'));
+ await play(.7);teacher.dir=1;
+ await say(m('靖仇，接下来你听好———这也正是何以师父后来会去苦学十年之鬼谷道术，并严格要求你也须修习之因！'),
+ m('当日击溃我们大军之人，并非杨素老贼，而是他一名拥有阴阳妖瞳之弟子杨拓！'),
+ j('杨素的弟子……？',1),
+ m('更令人心寒的是：后来为师得知，当日此战不过是杨素拿来给那杨拓当作练习之用罢了———老贼他甚至最后连出手也没有！'),
+ j('什么————？',2),
+ m('我军全军覆没后，为师与你爹爹身受重伤，各自逃生，你爹娘半路不幸被搜到，最后壮烈牺牲……',5),
+ m('至于你之所以能够没事，是因老夫事先以自己襁褓之孙，与你暗中调换，你才因此侥幸拣回一命。',5),
+ j('对不起，师父————',1),
+ m('杨素已于十多年前病故………但他那可怕之弟子杨拓应仍在人间。'),
+ m('你若不好好学习鬼谷道术，使自己有能力与之抗衡，那我大陈可真复国无望了———'),
+ j('是的，弟子明白了————',1),m('嗯，明白就好———别辜负了你死去的爹之期望！',4));
+ score('hollow');await play(.87);
+ await say(m('嗯，老夫大致明白了。',4),j('师父，应该要怎么做？'),m('你看着—————',4));
+ fx('spark');await play(1.18,p=>{bloom=.52*sin(PI*p)});bloom=0;
+ await say(m('嗯，这就行了————',4),m('书上记载：此镜寒气甚重，须先以炙劲将其森寒之气化去，方可拿取。',4),
+ j('可以直接拿起来了？'),m('嗯，你来将它拿起吧………老夫看看接下来我们该怎做。',4));
+}
+async function cave(checkpoint){
+ if(checkpoint?.mirror){
+  await enter('cave',checkpoint.x,checkpoint.y,checkpoint.dir,'hollow',()=>teacher=pos(728,421,1));
+  if(!checkpoint.manual)message('已回到昆仑镜前　·　点击古镜或按空格')
+ }else await caveIntro(checkpoint);
+ if(practicum)practicum.seal.available=true;
+ for(;;){
+  const choice=await roam(poi('lift','昆仑镜',876,419,70,147,101),poi('ask','师父',728,421,70,172,110));
+  if(choice==='ask'){await say(m('靖仇，你去将神镜拿起来！'));continue}
+  if(!practicum||await practicum.unseal())break
+ }
+ await move(hero,824,446,.44);hero.dir=-2;fx('spark');
+ if(practicum)await play(.7,p=>practicum.seal.lift=ease(p));
+ await play(.86,p=>bloom=ease(p));score('terror');fx('gate',.69);
+ await play(1.16,p=>{
+  giant=ease(p);bloom=1-giant;hero.x=824-107*giant;hero.y=446+169*giant;
+  teacher.x=728-162*giant;teacher.y=421+134*giant
+ });
+ teacher.pose=1;teacher.dir=1;
+ await say(j('怎么回事……师父！',2),
+ m('可恶——————这……这是上古魔兽饕餮………为什么书上都没记载此事？'),
+ m('靖仇，你快逃————师父也非这饕餮之对手，你趁现在它还未成形之前快逃啊————'),
+ j('师父……可是……我不能就这样丢下师父————我们一起攻击祂吧！',2));
+ fx('gate',.35);await play(.58,p=>bloom=.65*sin(PI*p));bloom=0;
+ await say(m('你……你快走呀————究竟要为师说几次？'),j('师父，不要！要逃我们一起逃————',2));
+ fx('seal');await play(.62,p=>{bloom=sin(p*PI);hero.x=717+645*p;hero.y=615-124*sin(p*PI)+40*p;hero.dir=-1});
+ hero.alpha=0;teacher.dir=1;
+ await say(m('靖仇，别怪为师………你根本不知饕餮之可怕！',5),
+ m('呵……既然天意今日亡我陈辅，我就与你一同封在此洞之中吧————',5));
+ fx('gate');await play(1.14,p=>{bloom=ease(p);veilIce=p});await awake()
+}
+async function awake(checkpoint){
+ if(checkpoint?.manual){
+  await enter('pass',checkpoint.x,checkpoint.y,checkpoint.dir,checkpoint.farewell?'grief':'',()=>{veilIce=1})
+ }else{
+ save(4);await enter('pass',512,583,1,'',()=>{lying=1;veilIce=1},.81);
+ // 先靠肘撑起，坐稳后说话。发现师父不在身旁才匆忙起身。
+ await play(.48);
+ lying=2;await play(.26);
+ lying=3;await play(.24);
+ await say(j('呜…好痛……到底怎么了……',1));
+ lying=4;await play(.23);
+ lying=5;await play(.15);
+ lying=6;await play(.18);
+ lying=0;await play(.22);
+ await say(j('师父———您怎么了？',2));
+ }
+ if(!checkpoint?.farewell){
+ await roam(poi('touch','冰丝',1064,467,130,216,120,true));
+ hero.dir=1;score('grief');
+ await say(j('师父……这……这是怎么回事？',2),m('靖仇………你……你别过来……别碰这丝……',5),
+ j('师父………',2),m('师父时间……已不多了……你要仔细……听好师父……接下来所讲的……每一句话…………',5),
+ j('师父………这个丝……还有您……到底是怎么回事———',2),
+ m('刚才那魔兽……是上古魔兽……饕餮……是你师父力量……也无法……镇住之……可怕魔物……',5),
+ m('这白丝是……师父用全身元神之力……制造出来之……冰丝……但也只能暂时……镇住……这饕餮的……行动而已……',5),
+ j('———冰丝？',1),m('再一会儿……师父……就会……和这饕餮……一起被……完全……冰封于这洞中……',5),
+ j('师父—————',2));
+ hero.h=112;await play(.51);
+ await say(m('师父……在冰丝中……元神……会渐渐耗尽……所以……最多只能……活个………一年不到……',5),
+ j('师父……别这样…………别丢下我一个人————',2),
+ m('靖仇……万一……师父死了……冰丝就会……失去力量……饕餮祂又会……再度出来……危害世间……',5),
+ m('你离开……此地之后……快去雷夏泽……找师父的师兄公山先生……请他前来……救师父……并消灭饕餮……',5),
+ j('师父……不要……请您别说这种不吉利的话………',2),
+ m('若是……还是无法……救出师父……你就自己好好……修炼鬼谷道术……尽力收集……琴鼎印石四神器……务必要……重建……大陈……',5),
+ j('师父………不要说了………',2),
+ m('记住……若遇那杨拓……切勿与他交手………能逃就……马上逃走……知道了吗？',5),j('师……师父…………',2));
+ await play(1.12);await say(m('………别哭……快去……快去……',5));await play(1.15);
+ await say(j('师……师父…………师父…………',2));hero.h=135;
+ }
+ while(true){
+  const r=await roam(poi('leave','下山',165,589,164,242,108,true),poi('listen','冰丝',1066,471,122,198,142));
+  if(r==='leave')break;
+  fx('bamboo');await play(1)
+ }
+ await foot()
+}
+const elements=['金','木','水','火','土'];
+const spiritColors=['#ffdc7b','#a5f7b4','#8bdcff','#ff8b61','#e0ab70'];
+async function foot(checkpoint){
+ if(!checkpoint)save(5);
+ await enter('foot',checkpoint?.x??1077,checkpoint?.y??213,checkpoint?.dir??-1,'mercy');
+ await roam(poi('sign','山脚',265,600,191,168,156,true));
+ await say(j('啊，对了……差点忘记——'),
+ j('师父曾经给我一个「符鬼之符」，说若我以后一个人时遭到困难，就把它打开———'));
+ fx('paper');await play(.55);
+ stats.element=0;
+ await say([0,'这符上写着：五行符鬼只能召唤其中一行：',null,'element']);
+ fx('bell');await play(1.28,p=>{spirit=ease(p);bloom=sin(PI*p)});
+ stats.fox=true;
+ await say(j('啊，这就是符鬼呀？好可爱———'),
+ j('符鬼———今后我有好多地方需要你的协助，我们当好同伴吧？'));
+ fx('bell',.17);await play(.64,p=>spirit=1+.13*sin(PI*p));
+ await say(j('这是不是就代表你答应了？谢谢你，符鬼！'));
+ hero.dir=1;await play(.65);await say(j('师父，徒儿走了————徒儿一定会尽快把您救出来的！',1));
+ await world()
+}
+async function world(checkpoint){
+ const resume=checkpoint?.trail;
+ if(!checkpoint?.manual)save(6);
+ await enter('map',resume?checkpoint.x:274,resume?checkpoint.y:565,resume?checkpoint.dir:1,'memory');
+ if(resume)practicum?.trail.enter(checkpoint);
+ // 第 05 题可能在行走途中通过，靠近村口时再读取跟随状态。
+ const village={...poi('entry','月河村',1030,206,170,130,105),
+  get auto(){return !practicum?.trail.locked}};
+ do{
+  await roam(village)
+ }while(practicum&&!await practicum.trail.arrive());
+ await well()
+}
+async function well(checkpoint){
+ if(!checkpoint)save(7);
+ await enter('well',checkpoint?.x??624,checkpoint?.y??655,checkpoint?.dir??-2,'hills',()=>{spirit=1});
+ await roam(poi('ask','井边村民',551,376,88,154,102,true),poi('ask','水井',726,353,113,151,156,true));
+ await move(hero,585,455,.58);hero.dir=-1;
+ await say(j('请问您一下，您知道雷夏泽吗？'));
+ if(reviewing){await play(.4);score('mercy');set('end');return}
+ await moonOpening(false)
+}
+
+// 0–7 为有固定身份的村民，8–15 为街坊，16–23 为桥边背影。
+const townsfolk={'贺老板':0,'村长':1,'赵婆婆':2,'守桥村民':3,'岳大夫':4,'乔仲':5,'大夫妻子':6,'大夫女儿':7,'村妇':8,'皮皮':9,'祭祀女':10,'陈月':11,'旅人':15,'林伯伯':13,'林明':14};
+// 柜台后沿对应原画 (1053,317) 至 (1495,346)，只裁掌柜，不遮挡走过柜前的人。
+function counterHost(a){
+ const sx=W/img.heInn.width,sy=H/img.heInn.height;
+ c.save();c.beginPath();c.moveTo(0,0);c.lineTo(W,0);
+ c.lineTo(1495*sx,346*sy);c.lineTo(1053*sx,317*sy);
+ c.closePath();c.clip();
+ resident(0,a.x,a.y,a.h,a.dir,a.alpha);
+ c.restore()
+}
+function resident(n,x,y,h,dir,alpha=1,bust=false){
+ if(n===0){
+  const src=img.heKeeper,top=22,foot=1515,r=h/(foot-top);
+  const sh=bust?Math.round((foot-top)*.43):foot-top;
+  c.save();c.globalAlpha=alpha;c.translate(x,y);
+  if(!bust)shadeAt(0,0,h*.29);
+  c.scale(dir===-1?r:-r,r);
+  c.imageSmoothingQuality='high';
+  c.drawImage(src,0,top,src.width,sh,-501,-sh,src.width,sh);
+  c.restore();return
+ }
+ const src=[img.folkPlain,img.localsPlain,img.backsPlain][floor(n/8)],k=n%8;
+ const offsets=[[16,7,40,6,8,6,17,32],[22,143,11,23,11,19,7,11],[77,55,21,74,97,29,45,57]];
+ const top=offsets[floor(n/8)][k],foot=n<8?510:n<16?498:511;
+ const r=h/(foot-top);
+ c.save();c.globalAlpha=alpha;c.translate(x,y);
+ if(!bust)shadeAt(0,0,h*.39);
+ c.scale(dir===-1?-r:r,r);
+ const sh=bust?floor((foot-top)*.43):foot-top;
+ c.drawImage(src,k%4*384,floor(k/4)*512+top,384,sh,-192,-sh,384,sh);
+ c.restore()
+}
+
+function doctorDaughter(a){
+ const pic=img.prayingGirlPlain,r=a.h/(pic.height*.88);
+ c.save();c.globalAlpha=a.alpha;c.translate(a.x,a.y);
+ shadeAt(0,0,a.h*.53);
+ c.drawImage(pic,-pic.width*r/2,-pic.height*r*.945,pic.width*r,pic.height*r);
+ c.restore()
+}
+async function drawingLots(resume=false){
+ await visit('shop',resume?494:704,resume?557:633,resume?1:-2,'memory',()=>{
+  hero.h=132;
+  practicum.lots.setupShop();
+  if(resume)practicum.lots.entry(1)
+ });
+ if(!resume){
+  await move(hero,659,569,.44);
+  await move(hero,494,557,.7);
+  await play(.45,q=>practicum.lots.entry(q))
+ }
+ hero.dir=1;
+ if(!await practicum.lots.perform(resume))return false;
+ await say(v('呜呜……别这样子！求求各位，大家行行好……行行好……','大夫妻子'),
+ v('大夫，用抽签方式来决定牺牲者，也是当初您与村长提出，最后由大家同意的———','赵婆婆'),
+ v('各位……我晚年就这么好不容易才盼到的独女，请大家就放过她吧———','岳大夫'),
+ v('爹…娘…救救我，我不想死……','大夫女儿'));
+ return true
+}
+
+// 月河村。剧情只在走到现场时触发，存档只取可操作的稳定状态。
+let moonStage=-1,crowd=[],guide=null;
+const moonNames=['月河桥头','客栈投宿','次日清晨','药铺抽签之后','小朔带路','月河林径','祭场入口','深穴之前','月河洞窟'];
+Object.assign(titles,{falls:'月河桥',tunnels:'月河洞窟',town:'月河村',inn:'贺家客栈',room:'楼上客房',shop:'岳家药铺',wood:'月河林径',altar:'月河洞'});
+const streets=[
+ [625,650,624,498,75],[625,498,357,455,47],[357,455,352,308,50],[352,308,493,199,45],
+ [489,205,715,210,39],[714,210,818,321,54],[818,319,838,429,53],[838,429,624,498,50],
+ [396,280,319,248,43],[493,201,434,85,30],[714,223,808,154,38],[808,154,939,86,33],
+ [354,385,285,412,40],[830,391,925,456,45],[925,456,1116,482,42]
+];
+// 两座桥都能过，水面和山崖不可通行。邻接表与寻路共用这条路的范围。
+const woodLanes=[
+ [640,678,640,586,63],[640,586,348,526,44],[348,526,154,414,43],
+ [154,414,198,299,36],[198,299,406,176,42],[406,176,633,137,34],
+ [640,586,913,523,39],[913,523,1089,417,41],[1089,417,1048,294,38],
+ [1048,294,872,179,41],[872,179,633,137,34],[633,137,639,79,36]
+];
+Object.assign(walkable,{
+ town:lanes(streets),wood:lanes(woodLanes),
+ falls:lanes([[349,684,189,597,39],[189,597,119,534,36],[119,534,97,463,31],
+              [97,463,195,413,31],[195,413,319,388,29],[319,388,372,364,21]]),
+ inn:(x,y)=>x>251&&x<860&&y>389&&y<671,
+ room:(x,y)=>x>390&&x<912&&y>328&&y<579,
+ shop:(x,y)=>x>254&&x<1176&&y>408&&y<654,
+ altar:(x,y)=>x>198&&x<1030&&y>186&&y<642&&Math.hypot((x-787)/191,(y-496)/103)>1
+});
+const snowLine=(msg,worried=false)=>[worried?8:7,msg,'于小雪'];
+const little=msg=>[9,msg,'小朔'];
+const host=msg=>v(msg,'贺老板');
+function extra(id,x,y,h,dir=1){
+ const a=actor(id,x,y,dir,h);a.alpha=1;crowd.push(a);return a
+}
+function moonHeight(){
+ if(scene==='tunnels')return 69;
+ if(scene==='falls')return 85+max(0,hero.y-361)*.21;
+ return scene==='town'?72+hero.y*.072:scene==='wood'?74+hero.y*.049:scene==='altar'?109+hero.y*.069:hero.h
+}
+async function visit(id,x,y,dir,track,setup=()=>{},speed=.36){
+ await enter(id,x,y,dir,track,()=>{
+  crowd=[];guide=null;spirit=0;hero.h=151;setup()
+ },speed)
+}
+function moonLaunch(page,replay=false){
+ playSeconds=page?.seconds||0;guide=null;
+ overlay='';until=0;reviewing=replay;fightInfo=null;keys.clear();done=null;set('busy');
+ hero=actor('boy',585,455,-1,119);hero.alpha=1;teacher=null;crowd=[];
+ caption='';sky=omen=giant=spirit=lying=bloom=veilIce=0;shade=1;scene='well';
+ stats=page?.stats?copyPage(page.stats):{hp:100,mp:35,pack:[0,4,3,1,2],worn:[0,3,1,2],wins:2,boxes:[3,1,2],fox:true,element:0};
+ (page?.stage>=9?riverStory(page.stage,page):replay?moonReplay(page):page?moonLoop(page.stage,page):moonOpening(true)).catch(e=>{console.error(e);set('home');message('请从行记继续')})
+}
+async function moonReplay(section){
+ moonStage=section;
+ if(section===0)await bridgeApproach(null,true);
+ else if(section===1)await stayNight();
+ else if(section===2)await drawingLots();
+ else if(section===6){
+  await visit('altar',548,211,2,'terror',altarPeople);await sacrifice()
+ }else{
+  await visit('tunnels',...grotto.entrance,-2,'hollow',()=>{spirit=1;grotto.reset()});
+  await roam(tunnelExit())
+ }
+ score('');set('home')
+}
+async function moonOpening(direct){
+ moonStage=0;
+ if(direct){
+  await enter('well',585,455,-1,'hills',()=>{spirit=1});
+  await say(j('请问您一下，您知道雷夏泽吗？'))
+ }
+ await say(v('我正忙着河神祭典的事，没时间……','乔仲'));
+ await moonLoop(0)
+}
+const bridgePoint=()=>poi('bridge','月河桥',855,127,94,108,78,true);
+const innDoor=()=>poi('inn','贺家客栈',319,241,99,154,46,true);
+const drugDoor=()=>poi('shop','岳家药铺',1092,467,91,155,63,true);
+const forestDoor=()=>poi('path','竹林小径',445,99,63,93,53,true);
+const caveGate=()=>poi('gate','月河洞',639,93,82,93,64,true);
+const moonStone=()=>scene==='tunnels'?[210,448]:scene==='town'?[557,462]:scene==='wood'?[566,598]:[279,359];
+const stonePoint=()=>poi('stone','存档石',...moonStone(),34,80,88);
+function villagePeople(){
+ extra(12,288,410,96);extra(11,751,486,91,-1);
+ extra(15,781,268,86,-1);extra(13,392,337,87);
+ extra(5,916,161,81,-1);
+ if(moonStage===2){extra(2,985,428,86);extra(14,1036,465,95)}
+ if(moonStage===3)extra('child',370,269,75);
+ if(moonStage===4)extra('child',451,137,70)
+}
+async function bridgeApproach(page,first){
+ const start=page?[page.x,page.y,page.dir]:[325,666,-1];
+ await visit('falls',...start,'hills',()=>extra(3,384,362,91,-1));
+ // 木桥的正面和桥身都可以点，实际停步位置在村民跟前。
+ await roam(poi('guard','守桥村民',381,363,65,119,88,true),
+            poi('span','月河桥',373,368,225,75,83));
+ hero.dir=1;fx('bamboo',.18);
+ await say(v('对不起，这个桥近日内不准通行。','守桥村民'));
+ if(first)await say(v('镇上有家旅店，贺老板是村里的长老，人很好，你可以去他那儿。','守桥村民'));
+ hero.dir=-1;await play(.25)
+}
+async function moonLoop(stage,page=null){
+ // 进入地图和恢复存档走同一条路径，读档时跳过已播过的演出。
+ for(;;){
+  moonStage=stage;
+  if(page?.lots){
+   stage=await drawingLots(true)?3:2;page=null;continue
+  }
+  if(page?.stairs&&practicum){await stayNight(true);stage=2;page=null;continue}
+  if(page?.scene==='falls'){
+   await bridgeApproach(page,stage===0);moonStage=stage=1;page=null
+  }
+  const pos=page?[page.x,page.y,page.dir]:[[624,621,-2],[772,210,2],[354,286,2],[981,451,-1],[354,286,2],[640,661,-2],[548,211,2],[664,362,2],[...grotto.entrance,-2]][stage];
+  if(stage<5){
+   await visit('town',...pos,stage<2?'hills':'memory',villagePeople);
+   if(page&&!grid.ok(hero.x,hero.y)){
+    const node=grid.cells.reduce((a,b)=>dist(a,hero)<dist(b,hero)?a:b);
+    hero.x=node.x;hero.y=node.y
+   }
+   if(!page&&stage===0){caption='第二章　·　月河村';await play(1.22);caption=''}
+   if(!page&&stage===2){
+    caption='第二天……';await play(.95);caption='';
+    await say(v('奇怪了……怎么路上的人都在讨论什么抽签的事情——','旅人'))
+   }
+  }else if(stage===5)await visit('wood',...pos,'hills',()=>{spirit=1});
+  else if(stage===8)await visit('tunnels',...pos,'hollow',()=>{spirit=1;grotto.reset(page)});
+  else await visit('altar',...pos,stage===6?'terror':'grief',()=>{if(stage===6)altarPeople()});
+  if(!page&&stage!==6)writePage(false);
+  if(stage===3&&!reviewing)practicum.lots.clear();
+  if(stage===2&&stats.dreamStone&&!reviewing)practicum?.finishInn();
+  page=null;
+  if(stage===6){
+   await sacrifice();
+   // 祭场只换演员和音乐。保留现场，村人散去后直接交还控制。
+   moonStage=stage=7;score('grief');
+   writePage(false)
+  }
+  for(;;){
+   const spots=[stonePoint()];
+   if(stage===0)spots.push(bridgePoint(),{...innDoor(),auto:false});
+   if(stage===1)spots.push(innDoor(),{...bridgePoint(),auto:false});
+   if(stage===2)spots.push(drugDoor(),poi('gather','围观的村民',998,431,61,111,95));
+   if(stage===3)spots.push(innDoor(),poi('brother','小朔',369,272,55,96,77,true));
+   if(stage===4)spots.push(forestDoor(),poi('brother','小朔',451,137,55,96,75,true));
+   if(stage===5){
+    spots.push(caveGate());
+    if(!stats.boxes.includes(5))spots.push(poi('loot','木箱',238,242,52,71,80))
+   }
+   if(stage===8)spots.push(tunnelExit());
+   if(stage===7)spots.push(poi('pit','洞中深穴',785,493,181,109,214));
+   const where=await roam(...spots);
+   if(where==='bridge'){
+    await bridgeApproach(null,stage===0);stage=1;break
+   }
+   if(stage===0){await say(v('这儿投宿一晚只需五十两银子就好。','贺老板'));continue}
+   if(stage===1){
+    await stayNight();stage=2;break
+   }
+   if(stage===2){if(await drawingLots())stage=3;break}
+   if(stage===3){await promise();stage=4;break}
+   if(stage===4){
+    await say(little('姐姐被送到月河洞那儿去……以前大家都是在那儿举行河神爷献祭的。'),
+     little('沿着这边树林的路一直走就到了！'),little('但是大哥哥，求求您一定要把我的姐姐救出来——'),j('放心！'));
+    stage=5;break
+   }
+   if(stage===5){
+    if(where==='loot'){
+     if(practicum){
+      if(!await practicum.collect(5,4,false))continue
+     }else{stats.boxes.push(5);stats.pack.push(4)}
+     fx('purse');message(practicum?'得到金创药　·　按 B 后按 K 查看链表':'得到金创药');continue
+    }
+    guide=null;await fight(0);until=0;stage=8;break
+   }
+   if(stage===8){guide=null;stage=6;break}
+   await approachPit();return
+  }
+ }
+}
+// 与上楼动画共用台阶数。课堂版可在打包时传入程序计算的结果表。
+async function stayNight(resume=false){
+ let snow;
+ await visit('inn',resume?697:529,resume?461:609,resume?1:-2,'mercy',()=>{
+  extra('counterHost',1028,329,149,-1);
+  if(resume)snow=extra('girl',539,461,personHeight,1)
+ });
+ if(!resume){
+  await move(hero,697,461,.78);hero.dir=1;
+  await say(j('您好，我想在这儿投宿几日……'),j('我有急事得赶到对岸去，但一位守桥大哥却不准我通行……',1),
+  host('明日村内要举行祭祀河神爷的仪式，村人为了表示敬意，都会把桥封了！'),
+  host('有客倌来啰，快来帮忙！'));
+  hero.dir=-1;
+  snow=extra('girl',499,61,109);
+  await descend(snow);
+  await say(snowLine('您好，谢谢您光临敝店……'),j('啊………你好！'),snowLine('您房间在楼上，请您跟我一起上来……'));
+ }
+ await practicum.innRiddle(snow,resume);
+ await followUp(snow);
+ await visit('room',409,514,1,'mercy',()=>extra('girl',742,416,personHeight,-1));
+ await move(hero,546,416,.61);hero.dir=1;
+ await say(snowLine('这是您的房间……虽然可能简陋了些，但我平日都用心把它打扫得很干净，希望您会喜欢。'),j('嗯，真的是很干净的房间！谢谢你。'),
+ j('对了……我可以好奇请问一下吗？为什么你的头发……是白色的？'),
+ snowLine('啊，我……我这是天生的………我出生的时候，就已经整个头都是白色头发了———'),
+ j('哦，原来是天生的啊？好特别———'));
+ fx('bamboo',.15);hero.dir=-1;
+ await say(v('姐姐、姐姐……呜…呜呜……','楼下的声音'));
+ hero.dir=1;
+ await say(snowLine('对不起，那是我的弟弟……他的脚有点不太方便，大概是又摔倒了——',true),
+ j('嗯，你赶快去看看你的弟弟吧！万一跌重了，那可就不好。'));
+ crowd[0].leaving=true;await move(crowd[0],396,538,1.06);hero.dir=-1;
+ await play(.52,p=>crowd[0].alpha=1-p);
+ await move(hero,866,389,1.12);
+ await play(.62,p=>shade=p);
+ await play(.28)
+}
+async function promise(){
+ await say(little('呜……呜呜……怎么办、我该怎么办……'));
+ await visit('inn',603,615,-2,'grief',()=>{extra(0,774,441,145,-1);extra('child',464,536,111)});
+ await move(hero,612,520,.43);hero.dir=1;
+ await say(j('怎么回事——外头那一位小朋友哭得好伤心啊……',1),
+ host('他的姐姐………就是昨天替你带路的那位白发小姑娘，刚才突然跑去对村长说，她愿意代替大夫女儿去当河神爷的祭品！'));
+ hero.dir=-1;
+ await say(little('呜呜……都怪我不好……'),little('昨晚我和姐姐闹别扭，怪她以前都没好好替我治疗双脚，才害我脚变得这样子……'),
+ host('唉……还都不是因为钱不够，那个势利大夫不肯替你治疗，你才会失去双脚——'),
+ j('你们那个献祭女孩给河神爷的仪式，是什么时候举行？',1),host('应是明日一早……可是外人一律不准过去。'),
+ j('老伯，你们村中这习俗真是太过分了，我一定要去阻止——',2),
+ little('大……大哥哥，您愿意去救我的姐姐吗？'),
+ host('何况您就是救回我家小雪，村人害怕河神爷生气，照样会用别家女孩献祭！'),
+ little('求求您，大哥哥——您无论如何要救我姐姐……'));
+ await move(hero,613,648,.5)
+}
+function altarPeople(){
+ extra('girl',917,397,109+397*.069,-1);
+ extra(1,577,373,139,-1);extra(10,398,416,142);extra(3,987,327,132,-1);
+ extra(2,462,344,130);extra(4,819,324,133,-1);extra(5,301,453,141);
+}
+async function sacrifice(){
+ const [snow,chief,woman,man]=crowd;
+ await say(v('河神大人啊，我们将祭品奉献给您了！','祭祀女'));
+ await move(hero,557,274,.43);hero.dir=2;chief.dir=1;
+ await say(j('住、住手————你们快住手！',2),j('你们太过分了，怎么可以拿无辜的少女牺牲，来祭祀什么河神？',2),
+ v('小兄弟啊，将十五岁少女献给河神爷，以求全村之平安，是我们村中自古以来之传统……','村长'),
+ v('若我们不献少女，河神祂会大怒，给全村降下灾厄！','村长'),
+ j('所以，这神根本有问题，那完全是妖魔的行径呀！',2),
+ j('您放心，我曾学过鬼谷道术，也许能替大家消灭祂！'));
+ await move(woman,458,293,.53);
+ await say(v('村长大人，这小鬼原来是江湖术士，跑来是想兜揽生意、骗我们大家的钱！','祭祀女'),
+ v('命是大家的，倘若万一他不敌河神爷，只是连累全村，那时候如何是好？','祭祀女'),
+ v('此事攸关全村安危，老夫可不能冒险来听你的！','村长'));
+ chief.dir=1;
+ await say(v('把祭品扔下去～～','村长'));
+ fx('gate',.45);
+ await play(.72,p=>{
+  const q=ease(p);snow.x=917-126*q;snow.y=397+125*q-50*sin(PI*p);
+  snow.h=136*(1-q*.75);snow.alpha=1-clamp((p-.54)/.46);man.x=982-54*q;
+  hero.x=557+82*q;hero.y=274+83*q;hero.dir=1;hero.walk=true;hero.dist+=3
+ });
+ hero.walk=false;fx('seal');await say(j('你们————',2));
+ const exits=crowd.slice(1).map(a=>[a,a.x,a.y]);
+ await play(1.46,p=>{
+  exits.forEach(([a,x,y],i)=>{
+   const q=clamp(p*1.35-i*.068);a.x=x+(528+i*9-x)*q;a.y=y+(167-y)*q;a.alpha=1-clamp((q-.7)/.3);a.dir=a.x<541?1:-1
+  })
+ });
+ crowd=[];hero.dir=2;await play(.36)
+}
+async function approachPit(){
+ // 绕开洞口，停在玩家接近的那一侧。跳入深穴后承接第三章。
+ const dx=hero.x-787,dy=hero.y-496,d=Math.hypot(dx/190,dy/105)||1;
+ await move(hero,787+dx/d,496+dy/d,.36);
+ hero.dir=abs(dx)>abs(dy)?(dx>0?-1:1):dy>0?-2:2;
+ await play(.42);fx('seal');
+ const x=hero.x,y=hero.y;
+ await play(.8,p=>{hero.x=x+(787-x)*p;hero.y=y+(506-y)*p-89*sin(p*PI);hero.alpha=1-p*p;shade=ease(p)});
+ await riverStory()
+}
+function moonBackdrop(id){
+ if(id==='inn'){
+  box(0,0,W,H,'#100e0d');
+  c.drawImage(img.heInn,0,0,W,H);
+  box(0,0,W,80,veil(0,0,0,80,'#0e0a08','#0e0a0800'))
+ }else if(id==='town'||id==='tunnels'){
+  c.drawImage(id==='town'?img.plainTown:img.moonGrotto,0,0,W,H)
+ }else{
+  const k={room:0,wood:1,altar:2,falls:3}[id],a=img.yuehe,w=a.width/2,h=a.height/2;
+  c.drawImage(a,k%2*w+2,floor(k/2)*h+2,w-4,h-4,0,0,W,H)
+ }
+}
+function drawMoonActor(a){
+ if(a.id==='counterHost')return counterHost(a);
+ if(a.paintLot)return a.paintLot();
+ if(a.id==='daughter')return doctorDaughter(a);
+ if(typeof a.id==='number')return resident(a.id,a.x,a.y,a.h,a.dir,a.alpha);
+ if(a.id==='girl'){drawXue(a);return}
+ if(a===hero){sprite(a,a.x,a.y,moonHeight(),a.alpha);return}
+ if(a.id!=='child'){sprite(a,a.x,a.y,a.h,a.alpha);return}
+ c.save();c.globalAlpha=a.alpha;shadeAt(a.x,a.y,a.h*.36);
+ c.drawImage(img.aman,a.x-a.h/3,a.y-a.h,2*a.h/3,a.h);c.restore()
+}
+function streamLight(){
+ c.save();c.globalCompositeOperation='lighter';
+ // 飞沫只落在瀑布底和溪流的高光位置，保持远山和栈桥清晰。
+ for(let n=0;n<68;n++){
+  const u=(n*.613+t*(.37+n%7*.045))%1,x=716+n*59%298-41*u;
+  const y=394+(n*31%38)-sin(PI*u)*(5+n%14);
+  c.globalAlpha=.43*sin(PI*u);dot(x,y,1+n%3*.47,'#e2ffff')
+ }
+ for(const [x,y,w] of [[768,414,191],[966,447,131],[755,552,269],[686,652,208]]){
+  for(let n=0;n<13;n++){
+   const u=(n*.39+t*.38)%1,left=x+((n*83)%w)-w/2-u*30,h=y+7*sin(n*3.7);
+   c.globalAlpha=.48*sin(PI*u);line(left,h,left+4+10*sin(PI*u),h-1,'#d8ffff',1.3)
+  }
+ }
+ c.restore()
+}
+function moonField(){
+ if(scene==='falls')streamLight();
+ if(scene==='town'&&moonStage>=2)box(0,0,W,H,veil(0,0,0,H,'#fff6da13','#504b7b16'));
+ if(scene==='inn'||scene==='room')glowDust(13);
+ if(scene==='altar'){
+  halo(785,510,96+12*sin(t*2),'#41638a66');
+  for(const [x,y] of [[979,208],[1213,276],[121,523]])halo(x,y,78+7*sin(8*t+x),'#ffa43b75')
+ }
+ if(scene==='tunnels')grotto.paintGround();
+ if(scene==='wood'){
+  chestPaint({x:238,y:242,key:5,width:37});
+  drawGuide()
+ }
+ if(!reviewing&&['wood','town','altar','tunnels'].includes(scene)){
+  const [x,y]=moonStone();
+  shadeAt(x,y,32);
+  c.save();c.translate(x,y);
+  rim(-15,-9,30,10,'#474740','#7e8069',1,3);
+  rim(-11,-46,22,39,'#4b5b56',veil(-11,0,11,0,'#626458','#babab0','#767960'),1,4);
+  line(-7,-42,-7,-12,'#e5ddbd93');line(7,-41,7,-11,'#465450');
+  halo(0,-33,30+5*sin(t*3),'#63fff4c9');diamond(0,-31,10,mint);
+  dot(0,-52+sin(t*2)*4,2.7,'#dafffb');c.restore()
+ }
+ paintExplorationActors(drawMoonActor);
+ if(scene==='falls'&&hero.y>445){
+  // 山道在近景花丛后面。
+  c.save();c.beginPath();c.moveTo(0,442);c.lineTo(57,421);c.lineTo(88,450);
+  c.lineTo(112,496);c.lineTo(115,526);c.lineTo(89,576);c.lineTo(0,656);
+  c.closePath();c.clip();moonBackdrop('falls');c.restore()
+ }
+}
+function snowPortrait(worried,x,y,h){
+ const a=img.xueFace,w=a.width/2;
+ c.drawImage(a,worried?w:0,0,w,a.height,x,y,w*h/a.height,h)
+}
+function drawGuide(){
+  if(guide){
+   c.save();c.globalAlpha=.72;
+   for(let i=0;i<guide.length;i+=2){
+    const a=guide[i];halo(a.x,a.y,13,'#0e4426df');diamond(a.x,a.y,7+2*sin(t*4+i),ivory)
+   }
+   c.restore()
+  }
+}
+function showWay(){
+ if(scene==='leixia')return leixia.directions();
+ if(guide){guide=null;return}
+ guide=route(grid,hero,scene==='stream'?lightGate():caveGate());
+ if(!guide.length){guide=null;return}
+ fx('bell',.15)
+}
+
+// 完整动作帧以脚底为原点，转身时连同头、肩一起翻转。立绘仅供对白。
+const personHeight=151;
+const xueStride=[1,2,3,6];
+const xueFootX=[190,152,135,122,192,152,135,122];
+const stairFootX=[190,158,158,158,193,161,161,161];
+const xueWalkBase=[496,492,494,492,496,494,494,495];
+const xueStairBase=[503,496,504,503,496,496,496,496];
+function drawXue(a){
+ if(a.feet)return drawDescent(a);
+ const climbFrame=a.tread!=null,vertical=climbFrame||a.dir===-2||(a.dir===2&&a.walk);
+ const stride=floor(a.dist/29)%4;
+ const frame=climbFrame?4+a.tread:vertical?(a.dir<0?4:0)+(a.walk?stride:0):a.walk?xueStride[stride]:a.dir===2?0:4;
+ const sheet=vertical?img.xueStair:img.xueWalk;
+ const base=(vertical?xueStairBase:xueWalkBase)[frame];
+ const size=a.h/(base-(vertical?11:16));
+ c.save();c.globalAlpha=a.alpha;c.translate(a.x,a.y);
+ shadeAt(0,0,a.h*(climbFrame ? .24 : .33));
+ c.scale(!vertical&&a.dir<0?-size:size,size);
+ c.imageSmoothingQuality='high';
+ c.drawImage(sheet,frame%4*384,floor(frame/4)*512,384,512,-(vertical?stairFootX[frame]:xueFootX[frame]),-base,384,512);
+ c.restore()
+}
+// 台阶中心按木板的上表面取点。最后两步在大厅地板上收步。
+const treads=[[499,60],[489,84],[480,108],[471,132],[461,157],[451,182],
+ [442,207],[433,232],[424,258],[414,283],[404,309],[395,335],[385,362]];
+const stairCount=treads.length-1;
+const descentPath=[...treads,[380,386],[392,405]];
+const stairHeight=y=>109+(personHeight-109)*clamp((y-60)/302);
+
+// 裙摆的三个高度，原画的头、颈、肩始终作为一个整体。沿裙边遮掉原帧里重复的脚。
+const hems=[
+ [148,443,162,441,183,439,208,442,228,460,245,457],
+ [110,453,131,451,144,440,158,425,180,421,202,429,222,452],
+ null,
+ [108,448,130,439,143,427,155,425,178,433,199,447,219,453]
+];
+function drawDescent(a){
+ const {feet,tread,h,x,y}=a,s=h/492;
+ c.save();c.globalAlpha=a.alpha;c.imageSmoothingQuality='high';
+ // 支撑脚与阴影锁在同一块木板上，摆动脚从裙下伸出。
+ for(const foot of feet){
+  if(foot.load>0){
+   c.globalAlpha=a.alpha*foot.load;shadeAt(foot.x,foot.y,68*s);c.globalAlpha=a.alpha
+  }
+  c.save();c.translate(foot.x,foot.y);c.scale(foot.side*s,s);
+  // 鞋和小腿取自第一帧。以鞋底为原点，另一侧镜像。
+  // 小腿上段藏在裙后，裙摆抬到最高时也要与鞋帮相连。
+  c.drawImage(img.xueStair,193,446,15,19,-16,-110,17,69);
+  c.drawImage(img.xueStair,187,463,39,42,-21,-42,39,42);
+  c.restore()
+ }
+ c.translate(x,y);c.scale(s,s);c.translate(-stairFootX[tread],-503);
+ const edge=hems[tread];
+ c.beginPath();c.moveTo(0,0);c.lineTo(0,472);
+ for(let i=0;i<edge.length;i+=2)c.lineTo(edge[i],edge[i+1]);
+ c.lineTo(384,472);c.lineTo(384,0);c.closePath();c.clip();
+ c.drawImage(img.xueStair,tread*384,0,384,512,0,0,384,512);
+ c.restore()
+}
+function stepSound(a,n){
+ if(n>0&&a.lastLanding!==n){
+  a.lastLanding=n;fx('step'+(n%2),.105)
+ }
+}
+function downStep(a,u){
+ const n=min(descentPath.length-2,floor(u)),p=u-n;
+ const [x,y]=descentPath[n],[xx,yy]=descentPath[n+1];
+ const [bx,by]=descentPath[max(0,n-1)];
+ const side=n%2?1:-1;
+ const swing=ease(clamp((p-.08)/.92));
+ const bend=sin(PI*p),transfer=p-.085*sin(2*PI*p);
+ a.x=x+(xx-x)*p+side*1.4*cos(PI*p);
+ a.y=y+(yy-y)*transfer-2.2*bend;
+ a.h=stairHeight(a.y);
+ const start=bx-side*stairHeight(by)*.046,end=xx-side*stairHeight(yy)*.046;
+ a.feet=[
+  {x:x+side*stairHeight(y)*.046,y,side,load:1},
+  {x:start+(end-start)*swing,y:by+(yy-by)*swing-3*bend,
+   side:-side,load:clamp((p-.88)/.12)+clamp(1-p/.12)}
+ ];
+ a.tread=p<.22||p>.78?0:side===1?1:3;
+ stepSound(a,floor(u))
+}
+async function descend(snow){
+ const count=descentPath.length-1;
+ snow.alpha=0;snow.dir=2;snow.walk=true;
+ downStep(snow,0);
+ await play(4.7,p=>{
+  // 前两步起速，到平地放缓。
+  downStep(snow,count*(p-.035*sin(2*PI*p)));
+  snow.alpha=clamp(p*9)
+ });
+ // 后脚并到落脚处，再转身向客人走去。
+ const [rear,front]=snow.feet,rx=rear.x,ry=rear.y;
+ await play(.22,p=>{
+  rear.x=rx+(snow.x+7-rx)*ease(p);rear.y=ry+(snow.y-ry)*ease(p)-3*sin(PI*p);
+  rear.load=1-sin(PI*p);front.load=1
+ });
+ snow.feet=null;snow.tread=null;snow.walk=false;snow.dir=1;snow.dist=0;
+ await play(.1);
+ await move(snow,539,461,.9);snow.dir=1
+}
+function climb(a,u){
+ const n=min(stairCount-1,floor(u)),p=u-n,i=stairCount-n;
+ const [x,y]=treads[i],[xx,yy]=treads[i-1];
+ a.x=x+(xx-x)*p+sin(PI*u)*1.6;
+ a.y=y+(yy-y)*(1-Math.pow(1-p,1.5));
+ a.h=stairHeight(a.y);
+ a.walk=true;a.dir=-2;a.dist=u*56;
+ a.tread=floor(u*2+.5)%4;
+ stepSound(a,floor(u))
+}
+async function followUp(snow){
+ const start=hero.x,foot=hero.y;
+ const approach=(a,x,y,p)=>{
+  a.x=x+(385-x)*p;a.y=y+(362-y)*p;
+  a.dir=-1;a.walk=p>0;a.dist=p*Math.hypot(x-385,y-362)
+ };
+ snow.lastLanding=hero.lastLanding=0;
+ await play(4.32,p=>{
+  const sec=p*4.32;
+  for(const a of [snow,hero]){
+   const lead=a===snow,delay=lead?0:.38,walkTime=lead?.84:1.23;
+   const u=sec-delay;
+   if(u<walkTime){approach(a,lead?539:start,lead?461:foot,clamp(u/walkTime));continue}
+   const v=clamp((u-walkTime)/2.69);
+   climb(a,stairCount*v);a.alpha=clamp((1-v)*10)
+  }
+ });
+ snow.walk=hero.walk=false
+}
+
+// 暗河仍使用原来的通道，月河洞窟独立生成路网。
+const junctions={
+ A:[103,647],B:[178,516],C:[176,354],D:[177,134],
+ E:[623,519],F:[622,133],G:[1070,516],H:[1068,139],I:[1173,87],J:[89,354]
+};
+const passages=[
+ ['AB',45,[106,566]],['BC',36],['CD',38],['CJ',26],
+ ['BE',42],['DF',40],['EF',38],['EG',41],['FH',40],['GH',38],['HI',34,[1143,131]]
+];
+const tunnelLanes=[];
+for(const [edge,width,bend] of passages){
+ const [a,b]=edge;
+ const corners=[junctions[a],...(bend?[bend]:[]),junctions[b]];
+ for(let i=1;i<corners.length;i++)tunnelLanes.push([...corners[i-1],...corners[i],width])
+}
+const grotto=createMoonGrotto();
+walkable.tunnels=grotto.canWalk;
+const tunnelExit=()=>poi('altar','通往祭场',...grotto.exit,68,64,26,true);
+
+const copyPage=data=>JSON.parse(JSON.stringify(data));
+let diskOK=true,playSeconds=0;
+const journal=createSaveSlots();
+function writePage(){journal.checkpoint()}
+
+function riverBackground(id){
+ if(id==='stream'){c.drawImage(img.underpass,0,0,W,H);box(0,0,W,H,'#08446538');return}
+ if(id==='journey'){backdrop('map');return}
+ if(id==='returning'){c.drawImage(img.dryStreet,0,0,W,H);return}
+ const n={deep:0,light:1,planks:3}[id];
+ c.drawImage(img.banks,n%2*836+2,floor(n/2)*471+2,832,466,0,0,W,H)
+}
+
+const actorPalette={
+ forest:[.90,.89,.05],pass:[.88,.88,.05],hill:[.92,.91,.08],foot:[.92,.91,.08],
+ town:[.94,.88,.11],room:[.90,.91,.13],shop:[.91,.92,.11],well:[.96,.90,.09],
+ falls:[.94,.90,.06],wood:[.86,.84,.05],cave:[.74,.83,0],altar:[.84,.88,.08],
+ tunnels:[.83,.82,.07],deep:[.80,.89,0],stream:[.76,.81,0],
+ light:[.91,.88,.09],returning:[.96,.91,.09],planks:[.96,.90,.06]
+};
+const explorationScale={
+ inn:.86,room:.87,town:.84,shop:.90,falls:.89,wood:.89,altar:.90,
+ tunnels:.95,deep:.90,stream:.94,light:.91,returning:.86,planks:.82
+};
+
+function paintLitActor(x,y,draw,scale=1){
+ let [brightness,saturation,warmth]=scene==='leixia'?leixia.light(x,y):actorPalette[scene]||[.95,.94,.04];
+ if(scene==='forest'||scene==='hill'){
+  const sun=mountainLight(x,y);
+  brightness=.83+.19*sun;
+  warmth=.04+.12*sun
+ }
+ if(scene==='inn'){
+  // 窗光从楼梯口斜落到左前方地面，用脚下位置估计人物受光。
+  const across=x-(680-.81*y);
+  const windowLight=(1-ease(clamp((abs(across)-26)/58)))*ease(clamp((y-335)/85));
+  brightness=.86+.18*windowLight;
+  saturation=.89;
+  warmth=.11+.12*windowLight;
+ }
+ if(scene==='returning'){
+  // 屋檐的影子从路面斜切过去，人物走过边缘时平缓变暗。
+  const shadow=ease(clamp((x-696-max(0,y-397)*2.75)/90));
+  brightness-=.19*shadow;
+  warmth-=.05*shadow;
+ }
+ c.save();
+ c.filter='sepia('+warmth.toFixed(2)+') saturate('+saturation+') brightness('+brightness.toFixed(2)+')';
+ if(scale!==1)c.transform(scale,0,0,scale,x*(1-scale),y*(1-scale));
+ draw();
+ c.restore()
+}
+
+// 轮廓沿现有背景中的家具、树冠和桥柱描绘。排序用物件与地面相接的纵坐标。
+const foregroundProps={
+ inn:{width:1672,height:941,items:[
+  [497,[1013,372,1050,316,1358,345,1500,351,1530,296,1609,298,1566,542,1024,506]],
+  [678,[1298,561,1372,523,1445,546,1543,582,1535,652,1470,690,1450,678,1477,632,1338,590,1333,635,1313,627]],
+  [790,[1001,671,1094,652,1107,607,1128,593,1164,609,1157,648,1198,640,1258,687,1251,730,1085,748,1082,790,1054,793,1046,735,1013,728]]
+ ]},
+ town:{width:800,height:450,items:[
+  [214,[271,202,278,166,297,146,312,118,335,122,348,98,368,88,389,75,416,86,437,97,448,116,476,129,483,150,507,163,496,182,480,191,477,205,445,195,419,191,392,201,375,206,352,199,327,210,309,204,294,214]]
+ ]},
+ planks:{width:800,height:448,items:[
+  [116,[294,60,297,55,309,52,317,58,320,100,315,106,316,121,294,125,292,107]],
+  [145,[515,104,520,98,529,96,536,100,536,152,549,150,555,158,554,179,539,179,531,273,512,279,511,265,512,174,506,162,512,150]],
+  [246,[127,194,132,188,145,186,151,193,154,234,151,241,153,255,127,263,125,245]],
+  [330,[346,271,351,265,360,262,368,270,367,318,381,322,390,328,391,345,369,351,366,432,347,438,341,426,344,350,338,333,345,316]],
+  [357,[10,305,17,297,25,297,33,302,34,342,40,352,20,367,8,359,9,345]]
+ ]}
+};
+
+function paintExplorationActors(draw){
+ const scale=explorationScale[scene]||1;
+ const layers=[...crowd,hero].map(a=>({y:a.y,paint:()=>paintLitActor(a.x,a.y,()=>draw(a),a.id==='counterHost'||a.id==='fish'?1:scale)}));
+ const props=foregroundProps[scene];
+ if(props)for(const [foot,outline] of props.items){
+  const sx=W/props.width,sy=H/props.height;
+  const y=foot*sy;
+  layers.push({y,paint:()=>{
+   c.save();
+   c.beginPath();
+   c.moveTo(outline[0]*sx,outline[1]*sy);
+   for(let i=2;i<outline.length;i+=2)c.lineTo(outline[i]*sx,outline[i+1]*sy);
+   c.closePath();
+   c.clip();
+   backdrop(scene);
+   if(scene==='town'&&moonStage>=2)box(0,0,W,H,veil(0,0,0,H,'#fff6da13','#504b7b16'));
+   c.restore();
+  }});
+ }
+ layers.sort((a,b)=>a.y-b.y).forEach(layer=>layer.paint());
+}
+
+function waterLight(){
+ c.save();c.globalCompositeOperation='lighter';
+ for(let i=0;i<97;i++){
+  const u=(i*.343+t*(.24+i%5*.05))%1;
+  const x=i*439%1280-28*u,y=scene==='deep'?662+i*47%58:i*113%720;
+  if(scene==='planks'&&abs(x+y-1028)<282||scene==='deep'&&x<376)continue;
+  c.globalAlpha=.58*sin(PI*u);
+  line(x,y,x+4+10*sin(PI*u),y-2,'#fffed7',1.5);
+  if(i%3===0)halo(x,y,9,'#e1fff6bd')
+ }
+ c.restore()
+}
+// 三列的鞋底中心在各自格内略有偏移，喊话换帧时锁定同一块桥板。
+function drawCall(a){
+ const k=a.callFrame,r=a.h/490;
+ const sole=[263,248,236][k%3];
+ c.save();c.globalAlpha=a.alpha;c.translate(a.x,a.y);
+ shadeAt(0,0,a.h*.34);
+ c.imageSmoothingQuality='high';
+ c.drawImage(img.xueFarewell,k%3*512,floor(k/3)*512,512,512,-sole*r,-503*r,512*r,512*r);
+ c.restore()
+}
+// 桥面沿左下至右上延伸。两组原画的上排朝村口，下排朝桥对岸。
+function bridgeSnow(a){
+ const away=a.dir===-2;
+ const pose=a.walk?1+floor(a.bridgeStep*3)%6:0;
+ // 每格的图列、身体中线、脚底基线。用并脚姿势过渡到另一侧迈步。
+ const [col,axis,base]=(away?
+  [[0,266,501],[0,204,491],[1,193,488],[2,234,498],[1,236,499],[2,234,498],[3,181,490]]:
+  [[0,268,502],[0,196,494],[1,182,493],[2,238,502],[1,236,499],[2,238,502],[3,175,493]])[pose];
+ const wide=pose===0||pose===3||pose===4||pose===5;
+ const w=wide?512:384,pic=wide?img.xueTurn:img.xueBridge;
+ const scale=a.h/(base-(wide?(away?9:14):(away?20:25)));
+ const lift=a.walk?abs(sin(PI*a.bridgeStep))*a.h*.009:0;
+ c.save();c.globalAlpha=a.alpha;c.translate(a.x,a.y);
+ shadeAt(0,0,a.h*.32);c.imageSmoothingQuality='high';
+ c.drawImage(pic,col*w,away?512:0,w,512,-axis*scale,-base*scale-lift,w*scale,512*scale);
+ c.restore()
+}
+function xuePose(a){
+ const [sx,sy,w,h,ax]=[[172,5,192,530,91],[620,40,247,474,119],[1097,71,265,444,122],
+  [124,588,303,404,123],[545,703,387,273,212],[961,752,544,182,271]][a.pose];
+ const r=a.h/525;
+ c.save();c.globalAlpha=a.alpha;c.translate(a.x,a.y);
+ shadeAt(0,0,a.h*(a.pose===5?.66:.44));
+ c.scale(a.dir===1?-r:r,r);
+ c.drawImage(img.kneel,sx,sy,w,h,-ax,-h,w,h);c.restore()
+}
+function prone(n,x,y,w){
+ const [sy,h]=[[36,350],[432,205],[697,282]][floor(n/2)];
+ shadeAt(x,y-6,w*.67);
+ c.drawImage(img.rest,n%2*768,sy,768,h,x-w/2,y-h*w/768,w,w*h/768)
+}
+function fish(x,y,h,alpha=1){
+ c.save();c.globalAlpha=alpha;shadeAt(x,y,h*.76);
+ c.drawImage(img.carp,0,112,1254,1024,x-h*.61,y-h,h*1.22,h);c.restore()
+}
+function riverActor(a){
+ if(a===hero&&river.down)return drawRising(a.h,river.down,-1);
+ if(a.id==='fish')return fish(a.x,a.y+3*sin(3*t),a.h,a.alpha);
+ if(a.id==='girl'&&a.callFrame!=null)return drawCall(a);
+ if(a.id==='girl'&&a.pose!=null)return xuePose(a);
+ if(a.id==='girl'&&scene==='planks'&&abs(a.dir)===2)return bridgeSnow(a);
+ if(typeof a.id==='string'&&a.id.startsWith('rest'))return prone(+a.id[4],a.x,a.y,a.h);
+ drawMoonActor(a)
+}
+function ringOfLight(x,y,r,u,color){
+ if(!u)return;
+ c.save();c.globalCompositeOperation='lighter';c.globalAlpha=u;
+ halo(x,y,r,color);
+ for(let n=0;n<25;n++){
+  const v=(n*.31+t*.82)%1;
+  dot(x+sin(n*14+v*3)*r*.53,y+r*(.44-v),1+v*2,ivory)
+ }
+ c.restore()
+}
+function riverField(){
+ if(scene==='planks'||scene==='deep')waterLight();
+ if(scene==='light'||scene==='deep')glowDust(20);
+ if(scene==='stream'){
+  if(!stats.boxes.includes(6))chestPaint({x:91,y:355,key:6,width:46});
+  drawGuide()
+ }
+ const {beast:b,snow:a,mother,tongue,flare,learn}=river;
+ if(tongue){
+  const dest=mother||a,dx=dest.x-b.x-b.h*.44,dy=dest.y-dest.h*.52-b.y+b.h*.65;
+  c.save();c.translate(b.x+b.h*.44,b.y-b.h*.65);c.scale(tongue,tongue);
+  c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(dx/2,dy/2+27,dx,dy);
+  c.ellipse(dx,dy,24,7,.1,0,PI*2);c.lineWidth=6;c.strokeStyle='#ae3421';c.stroke();c.restore()
+ }
+ paintExplorationActors(riverActor);
+ if(flare)ringOfLight(a.x-30,a.y-83,183,flare,'#fbce77');
+ if(learn)ringOfLight(a.x,a.y-77,132,learn,'#51e4d6');
+ if(mode==='walk'&&!overlay){
+  const p=points[0],y=p.y-(scene==='stream'?0:p.h+10)+sin(4*t)*4;
+  halo(p.x,y,21,'#543611');diamond(p.x,y,12,gold);
+  if(!reviewing){
+   const s={deep:'查看倒在地上的小雪',stream:'往右上方的洞口走',returning:'救下皮皮的娘'}[scene];
+   rim(29,83,226,38,'#caaf7977','#0e2029cf');mid(s,142,103,18,ivory)
+  }
+ }
+}
+
+// 洞底靖仇独战，回村后按靖仇、小雪、鲛精的顺序行动。每一击在命中帧结算。
+const ironHit=.51,ironRelease=.28,ironCatch=.81;
+const ringDamage=10;
+const carpMoves=['甩尾','怒涛','水箭','怒涛'];
+async function carpFight(pair){
+ const cap=pair?235:200;
+ const f=fightInfo={cap,hp:cap,pair,round:0,phase:'ready',p:0};
+ score('combat');fx('gate');
+ while(f.hp>0){
+  f.round++;f.phase='ready';f.p=0;f.act=0;
+  f.heal=pair&&f.round===4;
+  f.act=await waitFor('battle');
+  if(f.act===2)stats.mp-=7;
+  if(f.act===3)stats.mp=min(35,stats.mp+12);
+  f.phase='strike';f.loss=0;
+  fx(['','bamboo','spark','seal'][f.act]);
+  await play(pair ? .84 : 1.16,p=>{
+   f.p=p;
+   if(p>=.43&&!f.loss){
+    f.loss=min(f.hp,[0,45,53,41][f.act]);
+    f.hp-=f.loss;fx('spark',.26);
+   }
+  });
+  if(!f.hp)break;
+  if(pair){
+   f.phase='ring';f.p=0;f.loss=0;f.caught=false;f.released=false;
+   await play(1.12,p=>{
+    f.p=p;
+    if(p>=ironRelease&&!f.released){f.released=true;fx('bamboo',.32)}
+    if(p>=ironHit&&!f.loss){
+     f.loss=min(f.hp,ringDamage);f.hp-=f.loss;fx('spark',.35)
+    }
+    if(p>=ironCatch&&!f.caught){
+     f.caught=true;fx('bell',.25);
+     if(f.heal)stats.hp=min(100,stats.hp+30)
+    }
+   });
+   if(!f.hp)break
+  }
+  f.phase='surge';f.p=0;f.hurt=0;fx('gate',.25);
+  await play(pair ? .8 : 1.04,p=>{
+   f.p=p;
+   if(p>=.49&&!f.hurt){
+    const damage=[20,29,19,30][f.round-1]-armor();
+    f.hurt=f.act===3?4:stats.worn.includes(3)&&stats.hp<40?Math.ceil(damage/2):damage;
+    stats.hp-=f.hurt;fx('bamboo')
+   }
+  })
+ }
+ f.phase='won';f.p=0;fx('purse');stats.wins++;
+ await play(1.03,p=>f.p=p);
+ fightInfo=null
+}
+// 起势用独立原图，其余帧用图集。按后脚落点对齐，人物高度统一为 209。
+const ringScale=209/486,guardScale=209/1481;
+const ironPoses=[
+ [661,1490,guardScale],[271,497],[339,500],
+ [333,497],[297,497],[280,497]
+];
+function ringPoint(pose,x,y){
+ const [ax,ay,scale=ringScale]=ironPoses[pose];
+ return [764+(x-ax)*scale,409+(y-ay)*scale]
+}
+// 出手和接环分别取两张画里的铁环中心，坐标相对于所在的格子。
+const ringStart=ringPoint(2,42,123),ringEnd=ringPoint(5,198,130);
+function drawRingTurn(f){
+ const p=f.phase==='ring'?f.p:0;
+ const pose=p<.06?0:p<.18?1:p<ironRelease?2:p<.56?3:p<ironCatch?4:p<.96?5:0;
+ const [x,y]=ringPoint(pose,0,0),size=512*ringScale;
+ const longStep=pose===2||pose===3;
+ const feetX=longStep?727:739;
+ paintLitActor(feetX,409,()=>{
+  shadeAt(feetX,411,longStep?76:61);
+  if(pose===0){
+   const pic=img.ringGuard;
+   c.drawImage(pic,x,y,pic.width*guardScale,pic.height*guardScale)
+  }else c.drawImage(img.ringDance,pose%3*512,floor(pose/3)*512,512,512,x,y,size,size)
+ });
+ if(p<ironRelease||p>=ironCatch)return;
+ const returning=p>=ironHit;
+ const q=returning?(p-ironHit)/(ironCatch-ironHit):(p-ironRelease)/(ironHit-ironRelease);
+ const [hx,hy]=returning?ringEnd:ringStart;
+ const u=returning?1-q:q;
+ const rx=hx+(395-hx)*u;
+ const ry=hy+(332-hy)*u+(returning?46:-34)*sin(PI*u);
+ c.save();c.translate(rx,ry);c.rotate(.35+sin(p*22)*.44);
+ halo(0,0,43,'#96fff966');
+ c.beginPath();c.ellipse(0,0,16,9+5*cos(p*27),0,0,2*PI);
+ c.lineWidth=3;c.strokeStyle='#66798a';c.stroke();
+ c.lineWidth=1.6;c.strokeStyle='#e5ffff';c.stroke();
+ dot(15*cos(p*49),10*sin(p*49),2.2,ivory);c.restore()
+}
+function carpCombat(f){
+ const p=f.p,s=f.phase==='strike',surge=f.phase==='surge',won=f.phase==='won';
+ const leap=s?sin(PI*clamp(p/.86)):0,wave=surge?sin(PI*p):0;
+ const ring=f.phase==='ring',impact=ring?ironHit:.43;
+ const hit=s||ring?sin(PI*clamp((p-impact)*3.1)):0;
+ const block=f.act===3,fire=f.act===2;
+ riverBackground(scene);box(0,0,W,H,veil(0,0,0,H,'#0a1b2a6e','#18222519','#08171dfa'));
+ const ex=312-hit*43+wave*(f.round===1?(f.pair?146:304):76),ey=506+5*sin(t*3);
+ const x=(f.pair?881:913)-leap*(fire?38:block?136:f.pair?335:367)+(surge&&!block?sin(PI*clamp((p-.49)*3))*49:0);
+ paintLitActor(ex,ey,()=>fish(ex,ey,351,won?1-p:1));
+ if(f.pair){
+  drawRingTurn(f);
+  if(ring&&f.heal&&p>.72)ringOfLight(x,384,151,sin(PI*(p-.72)/.28),'#64ffc4')
+ }
+ paintLitActor(x,519,()=>{
+  if(leap>.2&&!fire)cast(2,x,516-39*leap,234,-1);
+  else still('boy',x,519,233,-1)
+ });
+ if(fire&&leap){
+  for(let i=0;i<18;i++)halo(321+sin(5*i)*99,511-leap*(140+11*i),54,'#ff811aba');
+  ringOfLight(324,372,196,leap,'#ffad2c')
+ }
+ if(hit){
+  c.save();c.globalAlpha=hit;c.globalCompositeOperation='lighter';
+  if(ring){
+   c.beginPath();c.arc(395,332,14+125*(p-impact),0,2*PI);c.lineWidth=4;c.strokeStyle=mint;c.stroke()
+  }else for(let i=0;i<9;i++)line(303+i*6,454,503+i*6,244,ivory,3);
+  halo(397,348,157,'#fff4c8');c.restore()
+ }
+ if((s||ring)&&f.loss)mid('−'+f.loss,339,202-87*(p-impact),48,ring?mint:ivory,sans);
+ if(surge){
+  for(let n=0;n<22;n++){
+   const u=clamp(p*1.6-n*.014);
+   halo(438+452*u,419-79*sin(PI*u)+cos(n*13)*58,6+wave*(f.round%2?19:47),'#76e6ffd9')
+  }
+  if(block)ringOfLight(829,394,174,wave,'#84f5ff');
+  if(p>.49)mid('−'+f.hurt,937,243-84*(p-.49),42,block?mint:red,sans)
+ }
+ rim(34,29,328,86,'#c4995f','#101e2af3');
+ txt('鲛精',60,60,26,ivory,'left',kai);txt(f.hp+' / '+f.cap,334,60,22,ivory,'right',sans);
+ box(61,87,274,8,'#674944');box(61,87,274*f.hp/f.cap,8,red);
+ rim(470,32,296,46,'#b99766','#0c202de6');
+ const hint=won?'战斗胜利':ring?'小雪 · 掷环':s?['','靖仇 · 出剑','靖仇 · 炎咒','靖仇 · 反击'][f.act]:f.round===5?'乘胜追击':(surge?'鲛精使出':'鲛精蓄势　')+carpMoves[f.round-1];
+ mid('第 '+f.round+' 回合　'+hint,618,55,21,gold,kai);
+ rim(36,561,1208,132,'#d7b676','#0c1c27f7');
+ txt('陈靖仇',64,598,25,gold,'left',kai);
+ if(f.pair)txt('小雪　'+(ring?'掷环':'铁环')+'　'+ringDamage+' 伤害',202,598,19,mint,'left',kai);
+ txt('体力 '+stats.hp+' / 100　 灵力 '+stats.mp+' / 35',64,642,21);
+ for(let i=0;i<3;i++){
+  const enabled=mode==='battle'&&(i!==1||stats.mp>=7);
+  button(446+i*258,581,237,65,['1　出剑','2　炎咒','3　格挡反击'][i],enabled?()=>finish(i+1):null,enabled&&i===(f.round%2?1:2),24)
+ }
+ mid('伤害 45',563,669,17);mid('伤害 53　灵力 −7',822,669,17);mid('伤害 41　减伤回灵',1081,669,17);
+ if(won){box(0,0,W,H,'#0617243d');mid('战 斗 胜 利',640,307,49,gold,kai)}
+}
+
+// 第三章。每一节只从可重建的场景起点或自由行走状态读档。
+moonNames.push('月河洞底','暗河寻路','洞口授术','村口再战','小朔与贺老伯','桥头辞乡');
+Object.assign(titles,{deep:'月河洞底',stream:'地下暗河',light:'洞外天光',returning:'月河村',planks:'月河桥',journey:'江北'});
+Object.assign(walkable,{
+ deep:(x,y)=>x>325&&x<1110&&y>343&&y<555,
+ stream:lanes(tunnelLanes),
+ light:lanes([[101,278,180,420,60],[180,420,554,515,83],[554,515,1124,414,90]]),
+ returning:lanes([[528,628,608,395,103],[608,395,554,243,94],[550,237,560,128,60],[417,349,846,389,68]]),
+ planks:lanes([[181,665,813,88,110]]),journey:walkable.map
+});
+const fishLine=s=>v(s,'鲛精'),sob=s=>[10,s,'于小雪'],shock=s=>[11,s,'于小雪'];
+const riverSections=['洞底救人','暗河寻路','洞口授术','村口再战','村人围堵','桥头辞乡'];
+let river;
+function startRiver(stage=9,replay=false){
+ moonLaunch({stage},replay)
+}
+async function riverStory(stage=9,page=null){
+ for(;stage<=14;stage++){
+  moonStage=stage;
+  const restore=page?.stats?page:null;
+  await [rescue,escapeStream,healHand,attackVillage,mourning,farewell][stage-9](restore);
+  if(reviewing){score('');set('home');return}
+  page=null
+ }
+ caption='';await play(.5,p=>shade=ease(p));
+ await leixia.start({stats,seconds:playSeconds})
+}
+async function location3(sceneId,x,y,dir,music,h,setup,page){
+ const old=page&&page.scene===sceneId;
+ await visit(sceneId,...(old?[page.x,page.y,page.dir]:[x,y,dir]),music,()=>{
+  river={};hero.h=h;setup()
+ });
+ if(!old)writePage(false)
+}
+function xue(x,y,h,dir=-1){
+ return river.snow=extra('girl',x,y,h,dir)
+}
+function monster(x,y,h){
+ return river.beast=extra('fish',x,y,h)
+}
+function fallen(n,x,y,w){
+ return extra('rest'+n,x,y,w)
+}
+async function together(dx,dy,xx,yy,sec){
+ const list=[[hero,dx,dy],[river.snow,xx,yy]].map(([a,x,y])=>[a,a.x,a.y,x-a.x,y-a.y]);
+ await play(sec,p=>{
+  for(const [a,x,y,u,v] of list){
+   a.walk=true;a.x=x+u*p;a.y=y+v*p;a.dist=p*Math.hypot(u,v);
+   a.dir=abs(u)>abs(v)?Math.sign(u):v>0?2:-2
+  }
+ });
+ hero.walk=river.snow.walk=false
+}
+async function rescue(page){
+ await location3('deep',866,413,-1,'hollow',168,()=>{xue(486,440,165).pose=5},page);
+ if(!page){caption='第三章　·　月河别';await play(1.45);caption=''}
+ await roam(poi('snow','于小雪',484,442,110,82,143,true));
+ await move(hero,608,437,.38);hero.dir=-1;
+ const a=river.snow;a.dir=1;a.pose=2;
+ await say(j('你还好吧？',1),shock('啊…………怎么是你？'),j('哈哈，我是跳下来救你的！'),
+ snowLine('跳下来……？这里……这里应该很危险耶！',true),
+ j('没关系，我好歹也算学过一点道术，应该可以应付那妖怪的！'),
+ snowLine('妖怪……？您是指河神大人吗？'),
+ j('是啊，哪有神会叫人用活人献祭的？我敢肯定这一定是妖怪！'),
+ snowLine('可……可是……河神大人……祂怎会是妖怪？',true),
+ j('我知道你们村中每年都要牺牲一名少女给祂，而且都一去不返，据说是被河神吃了——'),
+ j('我虽然只是路过而已，但既然知道这样的事，就不能坐视不管——'),
+ snowLine('但……但是……河神祂……祂会处罚我们全村的……',true),
+ j('所以，大家就每年一起找个无辜可怜的女孩，用她性命来换得其他人的一时平安，是不是？',1));
+ a.pose=3;
+ await say(sob('对不起，对不起………我、我以前从没有想过这些——'),
+ j('哎呀，你这在干嘛？我又不是在骂你——',1),
+ j('我是在责备你们村中的那票大人，不是责备你——不然我又何必辛辛苦苦，跑来这里救你呢？'),
+ sob('对不起……我………'),j('来，没事了！我们起来，赶快离开这里吧。'));
+ await kneel(a,false);
+ score('terror');fx('gate');const b=monster(-178,472,289);
+ await play(.65,p=>{b.x=-178+471*ease(p);hero.x=608+127*p;hero.y=437-61*sin(PI*p);river.down=p>.4?2:0;if(p>.42)a.dir=-1});
+ await say(fishLine('哼……我不是早已说过了，只吃女孩，不吃男孩的？'));
+ a.dir=-1;
+ await play(.72,p=>{river.tongue=clamp(p*3);a.x=486+87*ease(p);a.y=440-94*ease(p)});
+ fx('spark');
+ await play(.55,p=>river.flare=sin(p*PI));
+ await say(fishLine('好烫啊——！这、这这——'));
+ await play(.72,p=>{river.tongue=1-clamp(p*4);a.x=573+405*p;a.y=346+91*p-82*sin(PI*p);if(p>.67)a.pose=5});
+ fx('bamboo');await say(fishLine('可……可恶，这些村夫，竟敢设下陷阱设计我啊？'));
+ for(const pose of [3,4,5,6]){river.down=pose;await play(.13)}
+ river.down=0;hero.dir=-1;
+ await say(j('可恶妖魔——不准你再伤害无辜的人！',2),fishLine('你是哪来的小道士？竟敢管我的闲事！'),j('我是来替天行道的。',2),fishLine('哈……哈……！那就拜托你快点让我见识一下！'));
+ await carpFight(false);
+ await say(fishLine('可恶啊，竟敢找外人来对付我——'));
+ await play(.95,p=>{b.x=293-465*p;b.alpha=1-p});score('mercy');
+ await say(j('哼……知道厉害了吧？看你以后还敢不敢欺负村民？'));
+ await move(hero,815,424,.54);hero.dir=1;
+ await say(j('——你没事吧？',1));a.pose=2;
+ await say(snowLine('刚才是怎么了……河神大人呢？',true),j('还在河神大人？你们那个河神大人，其实只不过是一只鲛鱼精而已！'),
+ snowLine('河神大人……真的是鲛鱼精？'),j('是啊，刚才我已把祂打跑了！我想祂以后应该再也不敢随便危害你们村子了吧？'),
+ j('不过……刚才也真是奇怪，祂不是要吃你吗？为什么最后又把你甩掉？',1),
+ snowLine('我……我也不晓得……',true),j('嗯，没事就好……你一定吓坏了吧？来，你好好休息一下吧。等一会儿，我们一起离开这里！'));
+ await play(.55,p=>shade=ease(p));a.pose=null;hero.x=610;a.x=775;
+ await play(.55,p=>shade=1-ease(p));score('memory');
+ await say(j('你好多了吗？你好端端的，怎会突然想牺牲自己，来当什么河神的祭品？',1),
+ snowLine('我……真的……好害怕……我……我……',true),j('真是的，那你为什么还要………'),
+ snowLine('因为……我觉得……大夫的女儿她好可怜……而且我……我………',true),
+ snowLine('我想……如果我答应代替她牺牲，也许大夫……大夫他会感动，愿意医治弟弟的脚………',true),
+ j('什么呀——？就只为了这种理由，你就甘愿牺牲自己生命？',1),
+ snowLine('是……是的……昨天晚上，弟弟因双脚不能走路，心里难过，偷偷在哭泣，我看了心里觉得好难过……',true),
+ sob('几年前，弟弟生病发高烧，因为我没钱，害弟弟的脚最后残废了……都是我害的！'),
+ j('等一下——那并不是你的责任呀，你们的父母亲呢？',1),
+ snowLine('我小时候，娘就生病去世了………爹被官府征去打仗，再也没回来，最后就只剩我和弟弟而已………',true),
+ snowLine('村里的人都说是因为我一生下就满头白发，是不祥的象征，所以才带给全家的不幸——',true),
+ snowLine('大家本来要赶我走的，幸好开旅店的贺老伯可怜我们两个，收容我们在他的客店中帮忙……'),
+ j('原来如此，我明白了——可是我觉得你的头发像雪一样，很好看呀！'),
+ snowLine('我的白发……会好看？'),j('是呀，真的很好看啊～～～是你们村里的人自己想太多了！'),
+ j('好了，我们现在必须设法出去，不过……'),snowLine('啊，回去的路……不是……',true),
+ j('别担心——这里有河流的痕迹，我们一定可以另外再找到路出去的。'))
+}
+const lightGate=()=>poi('sun','透光的洞口',1173,87,99,90,76,true);
+async function escapeStream(page){
+ await location3('stream',105,631,-2,'hollow',98,()=>{
+  const a=page?.companion;
+  xue(a?.x??hero.x,a?.y??min(678,hero.y+46),96,a?.dir??-2);
+  river.trail=page?.trail||[];spirit=1
+ },page);
+ if(!page)message('沿暗河寻找出口　·　按 G 查看路线');
+ for(;;){
+  const id=await roam(lightGate(),...(!stats.boxes.includes(6)?[poi('med','木箱',91,355,54,62,78)]:[]));
+  if(id==='sun')return;
+  if(practicum){
+   if(!await practicum.collect(6,4,false))continue
+  }else{stats.boxes.push(6);stats.pack.push(4)}
+  fx('purse');message(practicum?'得到金创药　·　按 B 后按 K 查看链表':'得到金创药')
+ }
+}
+// 沿已经走过的路径跟随。队列只保留两人相距的最后一段，转角不会直接穿墙。
+function followRiver(){
+ const a=river.snow,q=river.trail;
+ a.walk=false;
+ const last=q[q.length-1]||a;
+ if(dist(last,hero)>5)q.push({x:hero.x,y:hero.y});
+ let d=0;
+ for(let i=q.length-1;i>0;i--)d+=dist(q[i],q[i-1]);
+ while(q.length>1&&d>65){
+  const p=q.shift();d-=dist(p,q[0]);walk(a,p.x,p.y,1)
+ }
+}
+async function healHand(page){
+ await location3('light',800,477,1,'mercy',157,()=>xue(985,460,154),page);
+ const a=river.snow;
+ await say(snowLine('对不起……您……您的手，是不是受伤了？',true),j('啊……你说我手上这个伤啊？这是刚才被那个河神偷袭时受的一点小伤，没关系的——'),
+ snowLine('我……我……我也许……能帮您治疗！'),j('帮我治疗？'));
+ await move(a,888,473,.64);a.dir=-1;
+ fx('bell');await play(1.68,p=>river.flare=sin(p*PI));
+ stats.hp=100;stats.mp=35;
+ await say(j('咦，真的好了呢——好神奇！'),j('原来你有这么奇特的力量？你是不是也学过鬼谷道术呀？'),
+ snowLine('不……没有……我…我不知道什么是道术……'),
+ snowLine('这个能力……是我一生下来就有，不过只能治小伤，弟弟的脚我就一点儿办法也没有——我真是好没用！',true),
+ j('没这回事——其他的人知道吗？'),
+ snowLine('只有弟弟、贺老伯和岳大夫他们知道而已……可是大夫说这是妖术，所以非常讨厌我——',true),
+ j('哈哈～～～我看那位大夫是嫉妒吧？他怕你抢了他饭碗，才这样说的。'),
+ j('不过，他这样对待你，你却还愿意替他女儿牺牲性命，真是好傻——'),snowLine('这个……我………'),
+ j('不过你有学道术的天分哦——干脆我来教你一些防御和治疗的法术，这样以后你就可以自己保护自己了！'));
+ fx('seal');await play(1.2,p=>river.learn=sin(PI*p));
+ await say(j('嗯，这样就行了——你真的很有天分哦，一下就学会了，记得当时我可学了好久。'),
+ snowLine('不……才没有啦………'),j('我这里还有一个以前师父送给我的铁环，我就把它送你，当作防身的武器吧！'));
+ fx('purse');await say(v('小雪加入战斗同伴。','铁环'),j('好，走吧——我们离开这儿了！'));
+ await together(215,429,317,456,1.85);
+ await together(78,259,134,327,.87);
+ await visit('journey',730,394,1,'hills',()=>{hero.h=57;xue(684,417,56,1)});
+ caption='月河村';await together(1025,208,966,261,1.6);caption=''
+}
+function aftermath(){
+ fallen(1,909,407,144);fallen(2,790,452,101);fallen(3,315,485,129);
+ fallen(4,217,600,130);fallen(5,996,565,138)
+}
+async function attackVillage(page){
+ await location3('returning',543,570,-2,'terror',133,()=>{
+  aftermath();xue(page?.companion?.x??468,page?.companion?.y??614,126,-2);
+  monster(335,336,235);river.mother=extra(8,534,273,119,-1);extra(9,493,377,83);
+  river.tongue=1;river.trail=page?.trail||[]
+ },page);
+ if(!page)await say(j('可恶，这是怎么一回事——',1),v('救命啊……河神大人，饶命啊………','村妇'));
+ await roam(poi('help','救人',500,360,100,129,142,true),poi('fight','鲛精',381,324,143,236,185,true));
+ await together(637,368,720,396,.64);hero.dir=river.snow.dir=-1;
+ await say(v('大哥哥，您快救救我娘！','皮皮'),j('住手——你！',2),j('你这可恶的家伙，要报复就来找我，何必伤害无辜的人！',2),
+ fishLine('他们找你来打我，这些死有余辜！'),j('这是我自己的决定，和他们无关！快放开她！',2));
+ await carpFight(true);
+ const a=river.mother,b=river.beast;
+ await play(1.25,p=>{river.tongue=1-clamp(4*p);a.y=273+83*ease(clamp(3*p));a.x=534+29*p;b.alpha=1-ease(p);b.y=336+72*p});
+ score('grief');await play(.57)
+}
+async function mourning(page){
+ await location3('returning',609,350,1,'grief',136,()=>{aftermath();xue(694,373,132,1)},page);
+ const a=river.snow;
+ await say(shock('——小朔！'));
+ await move(a,810,394,.68);a.dir=-1;
+ await say(shock('小朔……贺……贺老伯——你们……怎么都………'),j('小雪……',1));
+ await kneel(a,true);
+ await say(sob('别这样……别……别这样……别丢下我……丢下我一个人……呜……呜呜………'));
+ a.pose=4;await move(hero,698,378,.55);hero.dir=1;
+ await say(j('小雪……我………',1));a.pose=3;
+ const mob=[412,499,587,681,371,457,546,643].map((x,i)=>extra(16+i,x,826,116+i%4*4));
+ await play(1.82,p=>mob.forEach((b,i)=>{
+  const u=clamp(p*1.35-i*.044);
+  b.y=826+(467+floor(i/4)*82+sin(i*7)*14-826)*ease(u)-abs(sin(PI*u*6))*5;
+ }));
+ await move(hero,538,344,.69);hero.dir=2;
+ await say(j('对不起，各位，我很抱歉………',1),v('都是你——你自己擅作主张，才给全村带来灾难～～～','赵婆婆'),
+ v('赔我妻子的命来——赔我儿子命来——','乔仲'),j('我………',1),v('滚——！滚出我们村子！','林伯伯'),v('马上滚，快滚！','陈月'));
+ await kneel(a,false);await move(a,637,345,.81);a.dir=2;
+ await say(snowLine('大…大家……请别这样……',true),snowLine('陈哥哥……这位陈哥哥是为了我们村子打败妖怪的，求求你们别这样对他——',true),
+ v('哼，小雪，你还有脸敢说这种话？','赵婆婆'),v('对呀——自愿当祭品，又不愿乖乖让河神大人吃掉！','林明'),
+ v('对对，全是你的错！是你害了大家——','陈月'),v('赶走他们～～把他们赶走～～～','林明'),
+ j('我马上走，不劳你们费心——',1));
+ await move(hero,528,172,.9);hero.dir=2;a.dir=-2;
+ await say(shock('陈哥哥……'),v('妖女，你也一起滚啊——','陈月'),v('滚～～你这扫把星！','林明'));
+ await move(a,588,227,.85);a.dir=2;
+ await play(.67,p=>mob.forEach((b,i)=>b.y=467+floor(i/4)*82+sin(i*7)*14-123*ease(p)));
+ await say(v('——滚！——快滚！','乔仲'),v('永远都别回来！永远——','林明'))
+}
+async function kneel(a,down){
+ const poses=down?[0,1,2,3]:[2,1,0,null];
+ for(const n of poses){a.pose=n;await play(n===1?.19:.26)}
+}
+// 桥上沿纵深走，不能按横向位移较大就切成侧走。每段距离取整步收脚。
+const bridgeHeight=y=>160+clamp(y/650)*56;
+async function crossPlanks(seconds,paths,fade=false){
+ const motions=paths.map(([a,x,y])=>{
+  const dx=x-a.x,dy=y-a.y,len=Math.hypot(dx,dy);
+  a.dir=dy<0?-2:2;a.walk=true;a.bridgeStep=0;a.dist=0;
+  return {a,x:a.x,y:a.y,dx,dy,steps:max(1,Math.round(len/(a.h*.29)))}
+ });
+ await play(seconds,p=>{
+  const u=p-.04*sin(2*PI*p);
+  for(const {a,x,y,dx,dy,steps} of motions){
+   a.x=x+dx*u;a.y=y+dy*u;a.h=bridgeHeight(a.y);
+   a.bridgeStep=steps*u;a.dist=a.bridgeStep*56
+  }
+  if(fade)shade=ease(clamp((p-.15)/.85))
+ });
+ for(const {a} of motions)a.walk=false
+}
+async function farewell(page){
+ await location3('planks',275,544,-2,'grief',bridgeHeight(544),()=>xue(296,645,bridgeHeight(645),-2),page);
+ const a=river.snow;
+ await crossPlanks(1.68,[[hero,404,374],[a,539,417]]);
+ hero.dir=1;a.dir=-1;
+ await kneel(a,true);
+ await say(sob('呜呜……呜……呜……'),j('都是我不好，对不起……是我连累了你——',1),
+ sob('不，我真的是大家说的祸星……是我害了大家……'),
+ sob('对不起……小朔……还有贺老伯……都是我害死你们……对不起……'));
+ a.pose=4;await play(1.36);
+ await say(j('不、不对——你弄错了，事情根本不是这样的！',1),j('错的人是我，以及你们村子的那些人——和你一点关系也没有！',1));
+ a.pose=3;
+ await say(sob('可是………'),j('你的心地很善良，为了你的弟弟和大夫女儿，连自己生命都愿意牺牲……',1),
+ j('是我自己力量和经验都不够，拖累了你………我才真的该向你道歉！',1),sob('可是……我……'),
+ j('你别自责了，你真的并没做错什么！请相信我。',1),j('你今后也……有什么打算呢？',1),sob('我……我自己……也不晓得………'));
+ score('mercy');a.pose=2;
+ await say(j('既然这样，你要不要就和我一起走？陪我一块儿去救我师父——'),snowLine('和您………一起？',true),
+ j('是啊，等救出师父后，我再拜托他老人家收你为徒，这样你不就有个安身之处了？'),
+ snowLine('可是……这………真的可以吗？',true),j('别担心，别担心——你很有天分，师父他一定会喜欢你的。'),
+ snowLine('可、可是……我担心……我……会给您带来恶运的………',true),
+ j('恶运恶运………那还不都是你们村人自己胡思乱想造成的——我才不相信这一套！'),snowLine('嗯……谢谢您！'));
+ await kneel(a,false);
+ await say(snowLine('我想要向我的故乡道别，可以吗？'),j('嗯。'));
+ await crossPlanks(1.31,[[a,370,548]]);a.callFrame=0;
+ await move(hero,496,425,.55);hero.dir=-1;hero.h=bridgeHeight(hero.y);
+ // 保持直身拢手，换气时把手放回胸前，不使用向前探身的那一帧。
+ a.callFrame=1;await play(.23);
+ a.callFrame=2;await play(.19);
+ await say(snowLine('再见了——月河村，我的故乡——',true),
+           shock('再见了，小朔——！再见了，贺老伯——！'));
+ a.callFrame=4;await play(.38);
+ a.callFrame=2;await say(shock('再见了，爹和娘——！再见了………'));
+ await play(.19);a.callFrame=4;await play(.48);
+ a.callFrame=5;await say(sob('呜……呜呜………'));
+ await move(hero,266,461,1.12);hero.dir=1;hero.h=bridgeHeight(hero.y);
+ await say(j('………',1),j('等一会儿，我们就要启程前往西北方的雷夏泽。',1),
+ j('之后可能不会再回月河村了，我在桥后头等你………等你平静一点我们再出发吧！',1));
+ await crossPlanks(2.58,[[hero,690,206]]);hero.dir=2;
+ await play(1.24);a.callFrame=0;await play(.28);a.callFrame=null;
+ // 先转过身再迈步。等她赶上后一起离开，人物走出画面前淡出。
+ a.dir=1;await play(.12);a.dir=-2;await play(.18);
+ await crossPlanks(2.08,[[a,620,286]]);await play(.38);
+ await crossPlanks(.93,[[hero,803,107],[a,738,184]],true);
+ await visit('journey',991,236,-1,'memory',()=>{hero.h=62;xue(1048,218,59)});
+ caption='西北方　·　雷夏泽';await together(735,365,791,342,1.93);await play(.8)
+}
+
+const crops=[[48,2,350,503],[512,6,500,496],[1028,21,507,474],[0,527,557,485],[561,525,461,477],[1063,578,412,309]];
+const views={pass:['valley',1],map:['valley',2],well:['valley',3],foot:['opening',0]};
+function backdrop(key){
+ if(key==='forest'||key==='hill')return mountainBackdrop(key);
+ if(key==='shop'){c.drawImage(img.clinic,0,0,W,H);return}
+ if(['deep','stream','light','returning','planks','journey'].includes(key))return riverBackground(key);
+ if(['town','inn','room','wood','altar','falls','tunnels'].includes(key))return moonBackdrop(key);
+ if(key==='cave'){c.drawImage(img.vault,0,0,W,H);return}
+ const [src,k]=views[key],a=img[src],w=a.width/2,h=a.height/2;
+ c.drawImage(a,k%2*w+3,floor(k/2)*h+3,w-6,h-6,0,0,W,H)
+}
+function shadeAt(x,y,w){
+ c.save();
+ c.filter='none';
+ c.translate(x,y);
+ c.scale(1,.21);
+ halo(0,0,w,'#29201448');
+ halo(0,0,w*.53,'#241c16a0');
+ c.restore()
+}
+function cast(i,x,y,h,dir=1,alpha=1){
+ if(i===2)return sprite(actor('fieldStrike',x,y,dir,h),x,y,h,alpha);
+ const [sx,sy,w,bh]=crops[i],r=h/bh;
+ c.save();c.globalAlpha=alpha;c.translate(x,y);
+ if(i!==5)shadeAt(0,0,h*.42);
+ c.scale(dir*r,r);c.drawImage(img.cast,sx,sy,w,bh,-w*.5,-bh,w,bh);
+ c.restore()
+}
+function ice(x,y,r){
+ c.save();c.translate(x,y);c.scale(.72,1);
+ halo(0,0,r*1.6,'#9bfcffc9');
+ for(let i=0;i<9;i++){
+  c.rotate(PI*2/9);line(0,0,0,-r,'#d0ffffea',2.3);
+  for(let j=1;j<8;j++){
+   const q=r*j/8;
+   line(0,-q,.643*q,-.766*q,'#e6ffffbd',1.2);
+   line(0,-q,-q*.2,-q-r*.15,'#bbffffa1',1.5)
+  }
+ }c.restore()
+}
+function eclipse(){
+ c.save();c.globalAlpha=sky;
+ c.globalCompositeOperation='multiply';
+ box(0,0,W,H,veil(0,0,0,720,'#b04e39','#cd7947','#974535'));
+ c.globalCompositeOperation='source-over';
+ box(0,0,W,H,veil(0,0,0,370,'#8a1b0ce6','#16092175','#1e131e3d'));
+ halo(196,156,166,'#ff9b42f9');dot(196,156,54,'#ffec9d');dot(196-10*sky,156,53,'#391314');
+ c.globalAlpha*=omen;
+ const x=728-omen*201,y=52+omen*107;
+ c.globalCompositeOperation='lighter';halo(x,y,47,'#ff7c45ed');
+ for(let i=0;i<17;i++)line(x,y,x+95+i*8,y-21-i*1.6,'#ff54231d',2);
+ dot(x,y,5,'#fff0bb');c.restore()
+}
+function chestPaint({x,y,width,key}){
+ const a=img.coffer,sw=a.width/2,w=width/.86,h=w*a.height/sw;
+ c.save();c.translate(x,y-width*.13);c.rotate(.17);c.scale(1,.25);
+ halo(0,0,width*.69,'#261904c9');c.restore();
+ c.save();c.imageSmoothingQuality='high';
+ c.drawImage(a,stats.boxes.includes(key)?sw:0,0,sw,a.height,x-w*.485,y-h*.93,w,h);
+ c.restore()
+}
+function mirror(){
+ const lift=practicum?.seal.lift||0;
+ c.save();c.translate(876,317);shadeAt(0,21,27);
+ for(const d of [-1,1])line(8*d,11,12*d,20,'#8c6c43',2.4);
+ c.translate(-37*lift,58*lift-19*sin(PI*lift));
+ c.scale(1-.42*lift,1-.42*lift);
+ halo(0,0,45+3*sin(2*t),'#75fff394');
+ dot(0,0,19.2,'#b29461');
+ c.beginPath();c.arc(0,0,18,0,PI*2);c.clip();
+ c.imageSmoothingQuality='high';
+ c.drawImage(img.opening,1326,54,177,177,-18,-18,36,36);
+ halo(-5,-7,7,'#d6fffcd6');c.restore()
+}
+
+
+function field(){
+ if(scene==='leixia')return leixia.preview();
+ if(scene==='inn'){
+  c.save();box(0,0,W,H,'#100e0d');c.translate(0,67)
+ }
+ backdrop(scene);
+ if(sky)eclipse();
+ if(scene==='pass'&&veilIce)ice(1079,381,113);
+ const chests=scene==='forest'&&teacher?[]:coffers[scene]||[];
+ for(const chest of chests)if(chest.y<=hero.y)chestPaint(chest);
+ if(scene==='well')resident(5,551,376,121,1);
+ if(scene==='cave'){
+  const g=c.createRadialGradient(750,317,128,750,317,728);g.addColorStop(0,'#05243116');g.addColorStop(1,'#020711f1');
+  box(0,0,W,H,g);if(!giant)mirror();
+  glowDust(23);
+  if(giant>0){
+   box(0,0,W,H,'rgba(32,8,12,'+giant*.3+')');
+   cast(3,863,511,421*giant+sin(t*3)*4*giant);halo(710,295,110,'#ff330033')
+  }
+  if(veilIce)ice(653,381,390*veilIce);
+ }
+ const h=scene==='map'?59:scene==='forest'?78+hero.y*.067:['hill','foot'].includes(scene)?85+hero.y*.08:scene==='well'?119:hero.h;
+ mountainShadows(h);
+ if(teacher)paintLitActor(teacher.x,teacher.y,()=>drawMaster(teacher));
+ if(moonStage>=9)riverField();
+ else if(moonStage>=0&&scene!=='well')moonField();
+ else if(lying){
+  paintLitActor(hero.x,hero.y,()=>drawRising(h))
+ }else paintLitActor(hero.x,hero.y,()=>sprite(hero,hero.x,hero.y,h,hero.alpha));
+ for(const chest of chests)if(chest.y>hero.y)chestPaint(chest);
+ if(practicum?.trail.active)practicum.trail.paint();
+ else if(spirit&&scene!=='map'){
+  const x=scene==='tunnels'?max(25,hero.x-48):hero.x-69,y=hero.y-28+5*sin(4*t);
+  halo(x,y-16,51,spiritColors[stats.element??0]+'ba');cast(5,x,y,44*spirit)
+ }
+ if(bloom){
+  const x=scene==='forest'?875:scene==='foot'?hero.x-60:876;
+  halo(x,scene==='cave'?317:hero.y-81,430*bloom+2,'#fff7c7ec');box(0,0,W,H,'rgba(235,250,255,'+bloom*.46+')')
+ }
+ if(scene==='inn')c.restore();
+ if(mode==='walk'){
+  const a=scene==='tunnels'&&grotto.blocked?null:pointedObject()||(!hero.walk&&near());
+  if(a&&a.name){
+   const x=clamp(a.id==='meet'?a.x+110:a.x,103,1177),y=clamp(a.y-min(a.h,146)-29,103,632);
+   rim(x-69,y-18,138,36,'#dabc7a99','#142128da',1,6);mid(a.name,x,y,20,gold,kai)
+  }
+  if(path.length&&!target){
+   const p=path[0];halo(p.x,p.y,21,'#ffe697ac');diamond(p.x,p.y,6)
+  }
+ }
+ if(caption){
+  box(0,0,W,H,veil(0,0,0,336,'#121a28ce','#10182700'));mid(caption,640,152,35,ivory,kai)
+ }
+}
+function conversation(){
+ if(lineNow[3]==='road')return;
+ if(lineNow[3]==='fight')return leixia.duelPanel();
+ if(lineNow[3]==='digits')return leixia.drawDigits();
+ const [i,msg,who]=lineNow,master=i>=3&&i<=5||i>=7;
+ const top=scene==='leixia'?leixia.talkTop:moonStage>=9?scene==='returning'&&moonStage===13||scene==='planks'&&river.snow.y>490:hero.y>422&&scene!=='cave';
+ const y=top?44:515,topSide=master?1:0,x=topSide?134:348;
+ box(0,top?0:408,W,312,veil(0,top?0:720,0,top?312:408,'#070f1b96','#0b0c1200'));
+ const left=master?60:185;
+ rim(left,y,1035,159,'#dcbd84c7',veil(left,0,left+1035,0,master?'#27241dec':'#122935ee',master?'#30261dd9':'#102234e2'),1,9);
+ rim(left+6,y+6,1023,147,'#ebd5ae4f',null,1,5);
+ const px=master?953:34;
+ if(i>=12){leixia.portrait(i,y)}else if(i===10||i===11){
+  const h=top?201:292;c.drawImage(img.tears,(i-10)*768,0,768,1024,top?1031:977,y+159-h,h*.75,h)
+ }else if(i===7||i===8){
+  const h=top?201:292;snowPortrait(i===8,top?1031:977,y+159-h,h)
+ }else if(i===9){
+  const h=top?194:260;c.drawImage(img.aman,149,0,662,755,top?1027:980,y+159-h,h*.88,h)
+ }else if(i!==6){
+  c.save();if(scene!=='leixia')c.translate((master?1:-1)*13*(1-clamp(elapsed()*6)),0);
+  const py=y+159-(top?198:275),size=top?198:275;
+  const ox=px+(top?master?52:54:0);
+  c.beginPath();c.roundRect(ox,py,size,size,18);c.clip();face(i,ox,py,size);c.restore()
+ }else if(who in townsfolk){
+  resident(townsfolk[who],185,y+158,top?436:526,1,1,true)
+ }else if(who==='鲛精'){
+  c.drawImage(img.carp,383,124,864,742,55,y-47,242,206)
+ }
+ const name=who||(master?'陈辅':'陈靖仇');
+ txt(name,x,y+35,25,gold,'left',kai);line(x+max(103,name.length*25+15),y+35,x+218,y+35,'#ddb66e9c');diamond(x+220,y+35,5);
+ if(lineNow[3]==='choice'){
+  const {labels,index}=lineNow[4];
+  txt(msg,x,y+75,25,ivory,'left',song,500,785);
+  const step=825/labels.length;
+  labels.forEach((label,k)=>button(x+k*step,y+99,step-9,44,
+   (k+1)+'  '+label,()=>pickChoice(k),index===k,20));
+  return
+ }
+ if(lineNow[3]==='element'){
+  txt(msg,x,y+77,25,ivory,'left',song,500,748);
+  elements.forEach((name,k)=>button(x+114*k,y+100,99,42,name,()=>{
+   stats.element=k;next()
+  },stats.element===k,22));
+  return
+ }
+ const rows=dialogueRows(msg),dense=rows.length>2;
+ rows.forEach((row,k)=>txt(row,x,y+(dense?69:84)+k*(dense?32:39),dense?24:26,ivory,'left',song,500,748));
+ diamond(x+780,y+129+3*sin(t*4),9,gold)
+}
+// 让连续的停顿符号跟着前一个字，避免标点单独落在下一行。
+function dialogueRows(msg){
+ const rows=[];
+ while(msg.length>28){
+  let k=28;
+  while(k>1&&('，。！：？、）」……—～'.includes(msg[k])||'（「'.includes(msg[k-1])))k--;
+  const split=msg.slice(0,k).search(/[，。！：？……—][^，。！：？……—]*$/);
+  if(split>=20)k=split+1;
+  rows.push(msg.slice(0,k));msg=msg.slice(k)
+ }
+ rows.push(msg);
+ return rows
+}
+function combat(){
+ if(fightInfo.round)return carpCombat(fightInfo);
+ const f=fightInfo,p=f.p,hit=sin(PI*clamp(p/.8)),guard=f.act===3;
+ backdrop(scene==='wood'?'falls':'pass');box(0,0,W,H,scene==='wood'?'#ebf3de35':'#ede4c593');
+ box(0,0,W,H,veil(0,206,0,720,'#efe8ce55','#dcc993ce','#bea472'));
+ c.save();c.globalAlpha=.65;for(let j=0;j<6;j++)halo(j*236,201+sin(j)*48,188,'#fffbe6cb');c.restore();
+ const recoil=ease(clamp((p-.4)/.33));
+ const enemyX=304+(guard?420*hit:0)-85*recoil;
+ if(recoil<1){
+  cast(4,enemyX,518,215+41*f.kind+sin(t*4)*4,1,1-recoil);
+  if(f.kind)halo(enemyX,411,154,'rgba(208,74,34,'+.18*(1-recoil)+')')
+ }
+ const x=950-(f.act===1?465:55)*hit;
+ if(hit>.12&&!guard)cast(2,x,525-40*hit,245,-1);
+ else sprite(actor('boy',x,523,-1,251));
+ if(guard&&hit>0)halo(x-66,408,188*hit,'#86f5fff7');
+ if(practicum&&scene==='hill'&&f.kind&&p>0){
+  const strike=clamp(p/.35);
+  if(!f.hurt){
+   const sx=enemyX+(x-enemyX)*strike;
+   halo(sx,417,67,'#e45425cc');line(sx-75,400,sx,417,'#ffe8ac',5)
+  }else{
+   const fade=clamp((p-.35)/.65);
+   c.save();c.globalAlpha=1-fade*fade;
+   halo(x,408,118*(1-fade)+1,'#ff473898');
+   mid('−'+f.hurt,x,273-64*fade,42,'#ac3024',sans);c.restore()
+  }
+ }
+ if(f.act===2&&hit>0){halo(306,394,236*hit,'#ff7400d7');for(let i=0;i<18;i++)halo(306+cos(i*5)*104,505-hit*(173+i*9),38,'#ffdb7eae')}
+ if(!f.hp){
+  const impact=guard?724:304;
+  halo(impact,405,138*(1-recoil)+2,guard?'#97fbffed':'#fff1c1ed');
+  mid('−'+f.cap,impact,258-105*(p-.4),47,'#fff2d6',sans)
+ }
+ rim(38,31,333,81,'#bb8747','#162427e5');
+ txt((f.kind?'赤鬃山魈':'拦路小妖')+'　'+f.hp+' / '+f.cap,63,59,24,ivory,'left',kai);
+ box(64,85,272,7,'#5b4233');box(64,85,272*f.hp/f.cap,7,red);
+ rim(37,564,1206,126,'#d9af73','#101d25f5');
+ txt('陈靖仇',65,598,25,gold,'left',kai);
+ txt('体力 '+stats.hp+' / 100　灵力 '+stats.mp+' / 35',65,642,21);
+ for(let i=0;i<3;i++){
+  const enabled=mode==='battle'&&(i!==1||stats.mp>=7);
+  button(455+i*253,590,231,68,['1　出剑','2　炎咒','3　格挡反击'][i],enabled?()=>finish(i+1):null,i===1&&enabled,24)
+ }
+ if(mode==='battle')mid(stats.mp>=7?'炎咒消耗 7 点灵力，格挡反击恢复 12 点灵力':'灵力不足，可出剑或格挡反击',806,531,20,ivory)
+}
+const titleChapters=[
+ ['起','伏魔山',()=>begin(0)],
+ ['承','月河村',()=>moonLaunch()],
+ ['转','月河别',()=>startRiver()],
+ ['结','雷夏泽',()=>leixia.start()]
+];
+const chapterCenters=[352,544,736,928];
+const chapterY=practicum?600:610;
+const chapterBounds=x=>[x-78,chapterY-44,156,practicum?80:96];
+function chapterAtPointer(){
+ return chapterCenters.findIndex(x=>over(...chapterBounds(x)))
+}
+
+function title(){
+ c.save();
+ c.imageSmoothingQuality='high';
+ c.drawImage(img.sunsetEnsemble,0,0,W,H);
+ box(0,530,W,H-530,veil(0,530,0,H,'#100e2400','#100e243d','#090d2499'));
+
+ // 沿落日倒影轻轻闪动，留出人物和乐器的完整轮廓。
+ const pulse=.5+.5*sin(t*2.4);
+ c.save();
+ c.globalCompositeOperation='lighter';
+ for(let i=0;i<22;i++){
+  const phase=t*(1.1+i%4*.23)+i*4.7;
+  c.globalAlpha=.28*(.5+.5*sin(phase))**2;
+  c.save();
+  c.translate(330+sin(i*7.2)*19,278+9*i+sin(phase)*1.3);
+  c.scale(1,.12);
+  halo(0,0,8+(i%5)*2,'#ffdb92');
+  c.restore()
+ }
+ c.restore();
+
+ for(const [i,[chapter,,enter]] of titleChapters.entries()){
+  const x=chapterCenters[i];
+  area(...chapterBounds(x),()=>{
+   titleSelection=i;
+   hot=[];paint();
+   enter()
+  });
+  const selected=titleSelection===i;
+  c.save();
+  c.textAlign='center';
+  c.textBaseline='middle';
+  const size=practicum?58:62;
+  c.font='400 '+(selected?size+6:size)+'px "TZH Chapter Calligraphy",'+kai;
+  c.shadowColor='#031125';
+  c.shadowBlur=10;
+  c.shadowOffsetY=3;
+  c.fillStyle=selected?'#ffda88':'#fff3db';
+  c.fillText(chapter,x,chapterY);
+  c.restore();
+  if(selected){
+   const y=chapterY+40;
+   const goldLine=veil(x-60,y,x+60,y,'#ffcf6700','#ffdc94','#ffcf6700');
+   line(x-60,y,x+60,y,goldLine,1.4);
+   halo(x,y,18+4*pulse,'#ffb323a3');
+   diamond(x,y,7,'#fff2b3')
+  }
+ }
+
+ if(!overlay&&!muted&&sounds.hills.paused&&sounds.hills.hasAttribute('src')){
+  const listen=area(1040,18,155,58,resumeScore);
+  txt('♪  轻点封面听曲',1185,47,18,listen?gold:ivory,'right',kai)
+ }
+ const hover=area(1199,18,60,58,()=>toggle('options'));
+ c.lineCap='round';
+ c.shadowBlur=5;
+ c.shadowColor='#041022';
+ for(const y of [38,47,56])line(1216,y,1242,y,hover?gold:ivory,2.5);
+ c.restore()
+}
+
+function coverOptions(){
+ const links=[
+  ['存档行记',()=>toggle('journal')],
+  ['分段回看',()=>toggle('chapters')],
+  ['行旅指南',()=>toggle('help')],
+  ['听曲',()=>toggle('music')],
+  [muted?'打开声音':'静音',tune],
+  [document.fullscreenElement?'退出全屏':'全屏',full]
+ ];
+ if(journal.latest())links.push(['继续最近存档',()=>journal.load(journal.latest())]);
+ if(continueData)links.push(['续玩伏魔山',()=>begin(continueData.n)]);
+ links.forEach(([label,action],i)=>{
+  button(279+i%2*371,204+floor(i/2)*81,351,57,label,action,false,22)
+ });
+ const chapterNames=titleChapters.map(([char,name])=>char+' · '+name);
+ mid(chapterNames.join('　　'),640,574,20,gold,kai)
+}
+function ending(){
+ if(moonStage===15){leixia.ending();return}
+ backdrop('map');box(0,0,W,H,'#071825ac');
+ face(1,41,196,502);box(0,504,W,216,veil(0,504,0,719,'#07182500','#071825ee'));
+ mid('第一章　·　伏魔山',870,164,29,gold,kai);
+ mid('山下，月河村',870,272,59,ivory,kai);
+ mid('此行只为救一人。',870,358,25,ivory);
+ button(614,465,244,57,'回到卷首',next,true);
+ button(877,465,244,57,'分段回看',()=>toggle('chapters'));
+ mid('本章完',864,626,21,gold)
+}
+const segments=['林中考验','山顶争执','日蚀与回首','昆仑古镜','冰丝封洞','山脚符鬼','江北山川','月河初到'];
+function sheet(){
+ if(overlay==='missions')return missionBook.draw();
+ if(overlay==='journal')return journal.paint();
+ if(overlay==='practice')return practicum.draw();
+ if(overlay==='course-list')return practicum.drawCourseList();
+ if(overlay==='course'&&scene==='tunnels')return grotto.lessonPanel();
+ hot=[];box(0,0,W,H,'#03131dc4');rim(172,80,936,563,gold,'#0c212bf9',1.4,14);rim(181,89,918,545,'#d2bb846e',null);
+ mid(({options:'行旅选单',journal:'存档行记',bag:'行囊',music:'听曲小集',course:'课业 · 寻路与行记',chapters:'分段回看',help:'行旅指南'})[overlay],640,142,34,gold,kai);
+ button(960,114,106,45,'返回',closeSheet,false,18);
+ if(overlay==='options')return coverOptions();
+ if(overlay==='bag'){
+  if(practicum)button(226,114,174,45,'链表对照 K',practicum.openBag,false,18);
+  txt('体力 '+stats.hp+' / 100　　 灵力 '+stats.mp+' / 35　　 防御 '+(19+armor()),240,206,22);
+  [...new Set(stats.pack)].forEach((k,i)=>{
+   const [name,type,desc]=items[k],y=266+i*66;
+   txt(type,239,y,19,gold);txt(name+(practicum||k===4?' × '+stats.pack.filter(item=>item===k).length:''),351,y,23);txt(desc,516,y,19,ivory);
+   const full=practicum&&k===4&&stats.hp>=100;
+   button(865,y-21,154,43,k===4?(full?'体力充足':'服用'):stats.worn.includes(k)?'已装备':'装备',k&&!full?()=>equip(k):null,stats.worn.includes(k),18)
+  });
+  if(stats.leixiaMap&&stats.leixiaRecipe)txt('往拓拔部落地图　·　药方'+(stats.springWater?'　·　不老之泉水':''),1038,206,stats.springWater?17:19,gold,'right',kai);
+  if(stats.dreamStone)practicum.dream.inBag(practicum.retryStairs);
+  else mid('点击已装备的物品可卸下　·　桃木剑随身携带',640,595,18,gold)
+ }else if(overlay==='course'){
+  const rows=[
+    ['图和队列','当前有 '+grid.cells.length+' 个可走节点。'+(searchInfo?.grid===grid?'BFS 发现 '+searchInfo.discovered+' 个节点，最短路径为 '+searchInfo.steps+' 步。':'点击地面时用队列逐层搜索，斜向也算一步。')],
+    ['路径栈','从终点沿前驱倒着保存路径，再从末尾取出下一步。还剩 '+path.length+' 步。'],
+    ['数组','行囊按获得顺序保存物品编号。当前为 [ '+stats.pack.join('，')+' ]。'],
+    moonStage>=0?['存档数组','手动存档已用 '+journal.used+' / 5。各位置独立保存一份行囊，读档时按编号直接取出。']:['集合','已经打开的箱子有 '+stats.boxes.length+' 个。靠近时按编号去重，同一件宝物只发一次。']
+  ];
+  rows.forEach(([a,b],k)=>{txt(a,236,216+91*k,23,gold);txt(b,242,255+91*k,19,ivory,'left',song,500,808)});
+ }else if(overlay==='chapters'){
+  const excerpts=[['瀑布桥头',0],['客栈初见',1],['药铺抽签',2],['月河洞窟',8],['洞中河祭',6]];
+  const entries=[...segments.map((a,i)=>[a,()=>begin(i,true)]),
+   ...excerpts.map(([name,n])=>[name,()=>moonLaunch(n,true)]),
+   ...riverSections.map((name,i)=>[name,()=>startRiver(9+i,true)]),
+   ['湖畔吟诗',()=>leixia.start(null,0)],['竹屋探病',()=>leixia.start(null,1)],['北行托付',()=>leixia.start(null,2)],['公山梦猜数字',()=>leixia.start(null,3)],['黑山镇',()=>leixia.start(null,4)],
+   ['街头相逢',()=>leixia.start(null,5)],['张烈入队',()=>leixia.start(null,6)],['隋营救人',()=>leixia.start(null,7)],
+   ['拓拔营地',()=>leixia.start(null,8)],['六天之后',()=>leixia.start(null,9)],['芦家渡',()=>leixia.start(null,10)]];
+  const sixthIndex=entries.length-3,fifthIndex=sixthIndex-3,fourth=fifthIndex-5;
+  entries.forEach(([a,go],i)=>button(215+i%3*291,169+floor(i/3)*43,265,38,
+   ['一','二','三','四','五','六'][i<segments.length?0:i<segments.length+excerpts.length?1:i<fourth?2:i<fifthIndex?3:i<sixthIndex?4:5]+'　·　'+a,()=>{overlay='';go()},i>=segments.length+excerpts.length,21));
+  mid('回看采用预设装备，原进度保留。',640,615,18,gold)
+ }else if(overlay==='music'){
+  Object.entries(tracks).forEach(([id,name],i)=>button(245+i%2*411,210+floor(i/2)*79,367,56,(trackName===id?'♪　':'')+name,()=>{muted=false;score(id);sounds[id].play().catch(()=>{})},trackName===id,22));
+  mid('帐中琵琶节选自录屏　·　返回后恢复场景音乐',640,577,19,gold)
+ }else{
+  for(const [i,s] of ['方向键或 WASD 移动，空格与附近的人或物互动。','双击地面跑步，或连按两次同一方向键并按住。','战斗可用数字键选择招式。按 B 使用药品或装备。','K 查看课业，M 静音，F 全屏。','按 P 打开行记，存读档或回顾对白。林径和暗河按 G 寻路。','第四章行走时按 G 寻路，对话时按 ← 回看，Esc 回卷首。'].entries())txt(s,242,226+68*i,24);
+ }
+}
+function paint(){
+ if(practicum.dream.showing){practicum.dream.render();return}
+ if(mode==='home')title();
+ else if(mode==='end')ending();
+ else{
+  if(fightInfo)combat();else if(scene==='tunnels')grotto.paintScene(field);else if(scene==='shop')practicum.lots.room(field);else field();
+  if(scene==='tunnels'&&mode==='walk'&&!overlay){
+   if(grotto.busy){hot=[];grotto.hud();return}
+   // 沿金线行进时给右上角门楼留出画面。手动移动或打开面板即可恢复操作栏。
+   if(target?.id==='altar'&&path.length){hot=[];return}
+  }
+  if(scene==='shop'&&practicum.lots.visible)practicum.lots.paint();
+  else if(mode==='talk'){conversation();if(scene==='leixia')leixia.hud()}
+  if(['walk','battle'].includes(mode)){
+   if(!fightInfo){rim(28,25,197,45,'#dbc189a8','#102127ca');mid(titles[scene],126,48,22,gold,kai)}
+   if(practicum&&!fightInfo&&scene==='hill'){
+    const low=stats.hp<=35;
+    rim(28,76,197,52,low?'#dc9680':'#dbc189a8','#102127e6');
+    txt('体力',43,93,16,ivory);txt(stats.hp+' / 100',210,93,16,low?'#ffb4a0':ivory,'right',sans);
+    box(43,109,167,7,'#493836');
+    c.save();if(low)c.globalAlpha=.78+.21*sin(t*2.8);
+    box(43,109,167*stats.hp/100,7,low?'#ff604b':mint);c.restore()
+   }
+   if(!fightInfo&&(moonStage>=0||!reviewing)){
+    if(scene==='tunnels')grotto.controls();
+    if(reviewing)button(698,25,102,43,'退出回看',()=>{if(scene==='leixia'){finish('home');return}done=null;score('');set('home')},false,18);
+    else button(698,25,102,43,'存档 P',()=>toggle('journal'),false,18);
+    if(['wood','stream','leixia'].includes(scene))button(559,25,128,43,guide?'收起路线 G':'寻路 G',showWay,false,18)
+   }
+   button(811,25,102,43,'行囊 B',()=>toggle('bag'),false,18);
+   button(923,25,100,43,scene==='tunnels'?(grotto.lit?'图解 K':'任务 K'):'课业 K',scene==='tunnels'?()=>toggle('course'):practicum.openCourseList,false,18)
+  }
+  if(shade>0)box(0,0,W,H,'rgba(5,15,21,'+shade+')')
+ }
+ if(['walk','battle','end'].includes(mode)){
+  button(1034,25,99,43,muted?'静音':'有声',tune,false,18);
+  button(1144,25,104,43,document.fullscreenElement?'退出':'全屏',full,false,18)
+ }
+ if(practicum&&mode==='home'&&!overlay)practicum.coverHint();
+ if(scene==='cave'&&mode==='anim')practicum?.seal.paint();
+ practicum?.trail.hud();
+ if(scene==='inn')practicum.dream.drawAward();
+ if(overlay)sheet();
+ if(t<until&&!overlay){rim(362,91,556,50,'#ecc777ae','#071727ee');mid(label,640,116,21,ivory)}
+}
+
+// 昆仑镜特写。下标与 C 端建树时的层序位置一致，空位没有连线和纹章。
+function createMirrorSeal(){
+ const glyphs=['阴阳','火','水','木','金','土'];
+ let marks=window.courseMirror||[],stepStart=0,face=null,elapsed=-1,locked=false;
+ const pairs=[[1,2],[3,6],[4,5],[7,14],[10,11]];
+ const xy=[[0,0],[-94,0],[94,0],[-157,-85],[-157,85],[157,85],[157,-85],
+           [-91,-173],null,null,[-91,173],[91,173],null,null,[91,-173]];
+ const tau=Math.PI*2;
+ const ramp=(t,start,span)=>ease(clamp((t-start)/span));
+ const ring=(g,x,y,r,color,width=1)=>{
+  g.beginPath();g.arc(x,y,r,0,tau);g.strokeStyle=color;g.lineWidth=width;g.stroke()
+ };
+ function disk(g,r,color){
+  g.beginPath();g.arc(0,0,r,0,tau);g.fillStyle=color;g.fill()
+ }
+ function enamel(){
+  // 在两倍分辨率的离屏画布上只雕刻一次底纹。
+  const layer=document.createElement('canvas');layer.width=layer.height=1200;
+  const g=layer.getContext('2d');g.translate(600,600);g.scale(2,2);
+  const bronze=g.createLinearGradient(-90,-295,118,298);
+  ['#fff0ad','#b58643','#5c351a','#f3d385','#573a1d','#dbab5a','#ffdea4'].forEach((v,i)=>bronze.addColorStop(i/6,v));
+  disk(g,290,bronze);disk(g,285,'#132f33');ring(g,0,0,281,bronze,3);
+  const lake=g.createRadialGradient(-39,-72,3,0,0,238);
+  lake.addColorStop(0,'#2d7470');lake.addColorStop(.58,'#143e43');lake.addColorStop(1,'#081b25');
+  disk(g,249,bronze);disk(g,243,lake);
+  for(const r of [277,254,251,241,235,228])ring(g,0,0,r,bronze,r===251?2.5:1);
+  g.save();
+  for(let j=0;j<64;j++){
+   g.rotate(tau/64);
+   g.beginPath();g.moveTo(-12,-258);g.lineTo(-12,-273);g.lineTo(8,-273);
+   g.lineTo(8,-263);g.lineTo(-4,-263);g.lineTo(-4,-268);g.lineTo(2,-268);
+   g.strokeStyle=j%4===0?'#fde09a':'#bf9452';g.lineWidth=1.65;g.stroke();
+   if(j%8===0){
+    g.save();g.translate(0,-265);g.rotate(Math.PI/4);
+    g.fillStyle='#70471e';g.fillRect(-10,-10,20,20);
+    g.strokeStyle='#f8d589';g.strokeRect(-10,-10,20,20);disk(g,6,'#3c9480');ring(g,0,0,6,'#ffecae',1.7);g.restore()
+   }
+  }
+  g.restore();
+  for(let j=0;j<32;j++){
+   g.rotate(tau/32);g.beginPath();g.moveTo(0,-39);
+   g.bezierCurveTo(11,-75,29,-162,0,-225);g.bezierCurveTo(-29,-162,-11,-75,0,-39);
+   g.strokeStyle='#8cd6b92b';g.lineWidth=.92;g.stroke()
+  }
+  for(const r of [71,120,124,216])ring(g,0,0,r,'#a4d7bc36');
+  // 轴线上下的云头和卷草。
+  for(const d of [1,-1]){
+   g.save();g.scale(1,d);
+   for(const dir of [1,-1]){
+    g.save();g.scale(dir,1);
+    for(let j=0;j<3;j++){
+     g.beginPath();g.moveTo(0,-213+j*5);g.bezierCurveTo(35,-183+j*5,54,-132,22,-119+j*3);
+     g.bezierCurveTo(0,-110+j*3,0,-144,16,-145+j*3);g.bezierCurveTo(34,-148,29,-126,16,-131);
+     g.lineWidth=1.65;g.strokeStyle='#d6b16b9c';g.stroke()
+    }
+    g.beginPath();g.moveTo(0,-186);g.quadraticCurveTo(17,-160,0,-154);
+    g.fillStyle='#d8b877a0';g.fill();g.restore()
+   }
+   g.restore()
+  }
+  let seed=917;
+  const noise=()=>((seed=seed*16807%2147483647)/2147483647);
+  for(let i=0;i<27000;i++){
+   const a=tau*noise(),r=288*Math.sqrt(noise());
+   g.fillStyle=i%2?'#fff4bf14':'#00051322';
+   g.fillRect(cos(a)*r,sin(a)*r,1+noise(),.5+noise())
+  }
+  return layer
+ }
+ function taiji(power,a){
+  c.save();c.rotate(a);
+  const dark='#07222a',light=power>.02?'#fff1b2':'#b2a478';
+  disk(c,48,dark);ring(c,0,0,48,'#a9793a',3);ring(c,0,0,42,light,1.6);
+  c.beginPath();c.arc(0,0,38,-PI/2,PI/2);
+  c.arc(0,19,19,PI/2,-PI/2);c.arc(0,-19,19,PI/2,-PI/2,true);
+  c.fillStyle=light;c.fill();dot(0,-19,6.4,light);dot(0,19,6.4,dark);
+  c.restore()
+ }
+ function branch(i,q){
+  const [x,y]=xy[i], [a,b]=xy[(i-1)>>1];
+  const u=x-a,v=y-b,dx=v*.23*Math.sign(x),dy=abs(u)*.24;
+  // 同一对使用同一相位。弯曲的枝脉与流动的火星共享轨迹。
+  function point(f){const k=sin(PI*f);return [a+f*u+dx*k,b+v*f+dy*k]}
+  function path(f,color,width){
+   c.beginPath();c.moveTo(a,b);
+   for(let j=1;j<=24;j++)c.lineTo(...point(f*j/24));
+   c.lineWidth=width;c.strokeStyle=color;c.stroke()
+  }
+  path(1,'#08191c',10);path(1,'#95713d',7);path(1,'#204345',3.5);
+  if(q>0){
+   path(q,'#f5ac42',7);path(q,'#fff6bc',3.2);
+   const [sx,sy]=point(q);halo(sx,sy,29,'#ffdb84cf');dot(sx,sy,3.8,'#ffffda')
+  }
+ }
+ function rune(i,q,tm){
+  const [x,y]=xy[i];c.save();c.translate(x,y);
+  if(q>0)halo(0,0,55,'rgba(255,189,57,'+.8*q+')');
+  c.save();c.rotate(PI/8);c.beginPath();
+  for(let j=0;j<8;j++)c.lineTo(31*cos(j*PI/4),31*sin(j*PI/4));
+  c.closePath();c.fillStyle='#0c2628';c.fill();c.lineWidth=2;c.strokeStyle=q>.25?'#ffda7b':'#a88750';c.stroke();c.restore();
+  ring(c,0,0,25,'#947a4d',1.5);disk(c,23,'#183334');
+  c.save();c.globalAlpha=q;
+  disk(c,24,'#9b5021');ring(c,0,0,25,'#ffea91',2);
+  halo(0,0,24,'#e79332');c.restore();
+  c.shadowColor='#ffe687';c.shadowBlur=q*(5+2*sin(tm*4));
+  mid(glyphs[marks[i]],0,1,29,q>.35?'#fffbd5':'#d6bd83',kai);c.restore()
+ }
+ function drawDisk(tm,open){
+  if(!face)face=enamel();
+  const light=open?ramp(tm,.75,.55):0,fade=open?ramp(tm,4.88,.98):0;
+  c.drawImage(face,-300,-300,600,600);
+  c.lineCap='round';
+  for(const [j,pair] of pairs.entries()){
+   const q=open?ramp(tm,1.25+j*.59,.49):0;
+   for(const i of pair)branch(i,q)
+  }
+  for(const [j,pair] of pairs.entries()){
+   const q=open?ramp(tm,1.54+j*.59,.36):0;
+   for(const i of pair)rune(i,q,tm)
+  }
+  halo(0,0,94,'rgba(255,204,92,'+light*.88+')');
+  taiji(light,light*PI*2+light*tm*.25);
+  if(light>0){
+   c.save();c.rotate(tm*.23);
+   for(let i=0;i<12;i++){
+    c.rotate(tau/12);dot(0,233,2.2,'#ffdf95');halo(0,233,15,'#ffe892ba')
+   }
+   c.restore()
+  }
+  if(fade>0){
+   halo(0,0,2+fade*470,'#fff7d6eb');
+   ring(c,0,0,42+fade*280,'#fff2bd',3);
+   ring(c,0,0,40+fade*267,'#ffbe65',1.3)
+  }
+ }
+ function closeup(tm,sealed){
+  const zoom=ramp(tm,0,.78),out=sealed?0:ramp(tm,5.17,1.04);
+  const x=876+((sealed?378:640)-876)*zoom,y=317+38*zoom;
+  const r=(.066+.934*zoom)*(sealed?.86:1);
+  c.save();c.globalAlpha=zoom*(1-out);
+  box(0,0,W,H,'#020e1ad9');
+  halo(x,y,482,'#338b8588');
+  c.restore();c.save();c.translate(x,y);
+  c.globalAlpha=(1-out)*clamp(zoom*5);
+  c.scale(r,r);drawDisk(tm,!sealed);c.restore();
+  if(sealed)return;
+  const burst=ramp(tm,4.88,1.4);
+  if(burst>0){
+   c.save();c.globalAlpha=1-burst;
+   for(let i=0;i<148;i++){
+    const a=i*2.39996+burst*.13,r=92+i%19*10+burst*(116+i%23*9);
+    const px=x+r*cos(a),py=y+r*sin(a);
+    line(px,py,px+cos(a)*burst*18,py+sin(a)*burst*18,i%3?'#ffdb82':'#a1fff5',i%3+1)
+   }
+   c.restore()
+  }
+ }
+ async function playSeal(result){
+  locked=!result;
+  if(result)marks=result.marks;
+  const duration=locked?.78:6.32;
+  let beat=0;
+  const cues=[.78,1.65,2.24,2.83,3.42,4.01,4.94];
+  elapsed=0;
+  await play(duration,p=>{
+   elapsed=p*duration;
+   if(!locked&&elapsed>=cues[beat]){
+    fx(beat===0?'seal':beat===6?'spark':'bell',beat===6?.38:.2,.78+beat*.11);beat++
+   }
+  });
+  elapsed=-1
+ }
+ function lockPanel(msg,sub,showTask){
+  closeup(1,true);
+  const left=714;
+  rim(left,188,498,346,gold,'#0b212df8',1.3,11);
+  txt('练习 04',left+39,233,18,mint,'left',sans);
+  txt('昆仑镜 · 镜纹解封',left+39,287,32,gold,'left',kai);
+  txt(msg,left+39,354,21,ivory,'left',song,500,419);
+  txt(sub,left+39,394,18,mint,'left',song,500,419);
+  button(left+39,443,198,53,'查看任务  K',showTask,true);
+  button(left+252,443,205,53,'暂时离开',closeSheet)
+ }
+ // 动画演示一种递归比较顺序。也可用队列实现。
+ function lesson(){
+  if(!marks.length){
+   mid('未连接课堂程序，请通过「运行游戏」启动。',640,405,22,ivory);return
+  }
+  const actions=[];
+  function visit(i,j,depth){
+   if(marks[i]==null||marks[i]<0)return;
+   actions.push([i,j,depth]);visit(2*i+1,2*j+2,depth+1);visit(2*i+2,2*j+1,depth+1)
+  }
+  visit(1,2,1);
+  const pos=i=>{
+   const depth=floor(Math.log2(i+1)),n=2**depth;
+   return [640+((i+1-n+.5)/n-.5)*818,298+depth*59]
+  };
+  const k=min(actions.length-1,floor((performance.now()-stepStart)/1280));
+  const [a,b,level]=actions[k];
+  const lit=new Set([0,...actions.slice(0,k).flatMap(([i,j])=>[i,j])]);
+  line(640,324,640,496,'#62877f88');
+  for(let i=1;i<marks.length;i++)if(marks[i]>=0){
+   const on=i===a||i===b;
+   line(...pos((i-1)>>1),...pos(i),on?gold:lit.has(i)?mint:'#527074',on?3:1.6)
+  }
+  for(let i=0;i<marks.length;i++)if(marks[i]>=0){
+   const [x,y]=pos(i),on=i===a||i===b;
+   if(on)halo(x,y,42,'#ffcf6b85');
+   dot(x,y,22,on?'#785024':'#102732');ring(c,x,y,22,on?gold:lit.has(i)?mint:'#78908c',1.7);
+   mid(glyphs[marks[i]],x,y,i?22:16,on?gold:ivory,kai)
+  }
+  txt('递归示例　'+(k+1)+' / '+actions.length+'　·　深度 '+level+'　'+glyphs[marks[a]]+' 与 '+glyphs[marks[b]]+' 对应',215,522,19,mint);
+  button(913,499,151,44,'重新演示',()=>{stepStart=performance.now()},false,18)
+ }
+ return {playSeal,lockPanel,lesson,resetLesson(){stepStart=performance.now()},
+         paint(){if(elapsed>=0)closeup(elapsed,locked)},lift:0,available:false}
+}
+
+// 江北与后续有符鬼的自由行走场景共用。C 结果决定符鬼落点，画面只在落点间插值。
+function createSpiritTrail({ready,saveHere,show,complete,call}){
+ const point=()=>[Math.round(hero.x),Math.round(hero.y)];
+ const empty=()=>({front:0,rear:0,points:[],taken:[]});
+ let s,inspect=false,cursor=-1;
+ // 谷地图上的驿道中心线。鼠标就近投影到道路，方向键仍能在路旁自由操作。
+ const way=[[259,568],[290,581],[329,592],[367,593],[395,585],[428,565],[477,545],
+  [495,532],[505,503],[518,487],[548,475],[589,468],[674,462],[728,453],[748,439],
+  [752,423],[739,397],[739,375],[752,358],[782,345],[817,337],[920,325],
+  [957,315],[980,301],[990,287],[974,259],[975,241],[993,224],[1030,206]];
+ const lanes=way.slice(1).map((p,i)=>[...way[i],...p,37]);
+ function project(p){
+  let best;
+  for(const [i,[x,y,u,v]] of lanes.entries()){
+   const dx=u-x,dy=v-y,k=clamp(((p.x-x)*dx+(p.y-y)*dy)/(dx*dx+dy*dy));
+   const q={x:x+k*dx,y:y+k*dy,index:i+k};
+   if(!best||dist(p,q)<dist(p,best))best=q
+  }
+  return best
+ }
+ function routeTo(dest){
+  const a=project(hero),b=project(dest),lo=min(a.index,b.index),hi=max(a.index,b.index);
+  const path=way.flatMap(([x,y],i)=>i>lo&&i<hi?[{x,y}]:[]);
+  if(a.index<b.index)path.reverse();
+  path.unshift(b);
+  if(dist(a,hero)>5)path.push(a);
+  return path
+ }
+ function enter(checkpoint){
+  inspect=false;cursor=-1;s=null;
+  if(scene!=='map'&&(!spirit||scene==='foot'||!ready()))return;
+  if(scene==='map')grid=gridFor((x,y)=>lane(lanes,x,y));
+  const origin=point(),steps=checkpoint?.steps?.length?checkpoint.steps:[origin];
+  s={map:scene==='map',q:empty(),past:[],next:[],steps:steps.slice(),anchor:steps.at(-1),
+     x:steps[0][0]-36,y:steps[0][1]+8,dir:1,last:t,travel:0,clock:0,notice:false,
+     locked:!ready(),busy:null,followed:false,failed:false};
+ }
+ function resumeAfterPass(){
+  if(!s?.locked||!ready())return;
+  // 保留现场与待处理的脚印。仍须等 C 队列实际出队、符鬼跟上后才算完成。
+  s.locked=s.failed=s.notice=s.followed=false
+ }
+ // 单个在途请求。批量传递跨过的全部足迹，延迟或切换场景都不会让旧响应覆盖新状态。
+ function send(a,keep){
+  if(a.locked||a.busy||(!a.steps.length&&a.q.points.length<=keep))return;
+  const added=a.steps.slice(0,32),{front,points}=a.q;
+  a.clock=0;
+  a.busy=call({op:'trail',front,points,added,keep}).then(result=>{
+   if(a!==s)return;
+   if(!result){
+    a.locked=a.failed=true;
+    if(a.map&&!overlay&&mode==='walk')pause();
+    else message('符鬼暂时停下了，请检查运行窗口。');
+    return
+   }
+   a.steps.splice(0,added.length); // C 调用成功才移除，失败后可从原处重试。
+   a.q=result;
+   a.past.push({...result,added});
+   if(a.past.length>96)a.past.shift();
+   a.next.push(...result.taken)
+  }).finally(()=>{a.busy=null})
+ }
+ function pause(){
+  const a=s;
+  path=[];target=null;clearMotionInput();hero.walk=hero.running=false;
+  inspect=false;
+  // 未通过时保存初次走过的真实路径。运行出错时从当前位置重新采样。
+  if(!a.notice)saveHere(a.failed||a.steps.length>32?[point()]:a.steps);
+  a.notice=true;
+  show(a.failed)
+ }
+ function fly(a,dt){
+  let budget=dt*min(660,(scene==='map'?240:315)+max(0,a.next.length-1)*55);
+  while(a.next.length&&budget>0){
+   const [x,y]=a.next[0],dx=x-a.x,dy=y-a.y,d=Math.hypot(dx,dy);
+   if(abs(dx)>1)a.dir=Math.sign(dx);
+   if(d>budget){a.x+=dx*budget/d;a.y+=dy*budget/d;break}
+   a.x=x;a.y=y;budget-=d;a.next.shift();
+   if(!a.followed&&a.map){
+    a.followed=true;complete()
+   }
+  }
+ }
+ function tick(dt){
+  const a=s;
+  if(!a)return;
+  const [x,y]=point(),gap=scene==='map'?12:15;
+  const d=Math.hypot(x-a.anchor[0],y-a.anchor[1]);
+  if(d>=gap){
+   a.travel+=d;a.anchor=[x,y];a.last=t;
+   // 选择「暂时离开」后也记下实际走过的路，只保留最近一段以限制内存。
+   a.steps.push([x,y]);
+   if(a.locked&&a.steps.length>96)a.steps.shift()
+  }
+  if(a.locked){
+   if(a.map&&!a.notice&&a.travel>=105){pause();return true}
+   return false
+  }
+  a.clock+=dt;
+  if(a.clock>=.09)send(a,t-a.last>.22?2:5);
+  fly(a,dt);
+  return false
+ }
+ async function arrive(){
+  const a=s;
+  if(!a)return false;
+  // 在村口读档时可能只剩一个坐标。尚未跟上时把它也交给 C 出队。
+  const keep=a.followed?2:0;
+  while(!a.locked&&(a.busy||a.steps.length||a.q.points.length>keep)){
+   send(a,keep);await a.busy
+  }
+  if(a.locked){pause();return false}
+  if(a.next.length){
+   let before=t;
+   await play(.48,()=>{fly(a,t-before);before=t})
+  }
+  if(!a.followed||a.next.length){message('等一等小符鬼');return false}
+  return true
+ }
+ function stepMark(x,y,i,angle,color){
+  c.save();c.translate(x,y);c.rotate(angle);c.translate(0,(i%2?1:-1)*3);
+  halo(0,0,10,color+'70');
+  c.fillStyle=color;c.beginPath();c.ellipse(1,0,2.8,1.65,0,0,PI*2);c.fill();
+  dot(-2.8,0,1.2,color);c.restore()
+ }
+ function paint(){
+  const a=s;if(!a)return;
+  const col=spiritColors[stats.element??0],lock=a.locked,tt=overlay?now/1000:t;
+  const marks=lock?a.steps:[...a.next,...a.q.points];
+  if(inspect||lock&&!a.notice||lock&&overlay==='practice'){
+   marks.forEach(([x,y],i)=>{
+    const [u,v]=marks[i+1]||point();
+    stepMark(x,y,i,Math.atan2(v-y,u-x),lock?gold:mint)
+   })
+  }
+  const h=a.map?37:44,y=a.y-16+sin(tt*4.3)*4;
+  shadeAt(a.x,a.y,22);halo(a.x,y-h*.48,h*1.27,col+'dc');
+  for(let i=0;i<6;i++){
+   const ph=(tt*.74+i/6)%1;
+   dot(a.x+sin(i*7+tt*1.7)*22,y-50*ph,1.6*sin(PI*ph),col)
+  }
+  c.save();c.translate(a.x,y);
+  c.rotate(lock?.13*sin(tt*2):a.dir*.04*sin(tt*4));
+  cast(5,0,0,h,a.dir);c.restore();
+  if(lock&&a.travel>55){
+   dot(a.x+18,y-h-7,12,'#0b212dec');mid('?',a.x+18,y-h-7,17,gold,kai)
+  }
+ }
+ function prompt(msg,sub,task){
+  const y=hero.y>400?110:385;
+  rim(302,y,676,244,gold,veil(0,y,0,y+244,'#143539fb','#071823fa'),1.5,14);
+  rim(310,y+8,660,228,'#c7b47b66',null,1,10);
+  for(const x of [453,827]){line(x-44,y+49,x+44,y+49,'#baa27499');diamond(x,y+49,7)}
+  mid('练习 05　如影随形',640,y+49,30,gold,kai);
+  mid(msg||'请记录靖仇走过的足迹，让符鬼沿着足迹跟随。',640,y+101,23,ivory);
+  mid(sub,640,y+140,18,mint);
+  button(420,y+167,207,50,'查看任务  K',task,true);
+  button(653,y+167,207,50,'暂时离开',closeSheet)
+ }
+ function slots(q,x,y){
+  const gap=83;
+  for(let i=0;i<8;i++){
+   const p=q.points[i],id=(q.front+i)%64,cx=x+i*gap;
+   rim(cx,y,76,50,i===0?mint:id===q.rear?gold:'#70878b82',p?'#164047':'#0d2530',1,5);
+   mid(id,cx+38,y-13,16,p?mint:gold,sans);
+   mid(p?p.join(','):'·',cx+38,y+25,p?15:19,p?ivory:'#8ba3a3',sans)
+  }
+ }
+ function hud(){
+  if(!inspect||!s||overlay||mode!=='walk')return;
+  const q=s.q,y=hero.y>405?81:555;
+  rim(260,y,760,145,'#d6b373','#071c29f2',1.2,11);
+  txt('符鬼足迹',308,y+28,21,gold,'left',kai);
+  txt('队首 '+q.front+'　队尾 '+q.rear+'　待跟随 '+q.points.length+' / 64',437,y+28,17,mint,'left',sans);
+  txt('K 暂停查看',964,y+28,17,ivory,'right');
+  slots(q,311,y+72)
+ }
+ function lesson(){
+  const history=s?.past||[],n=history.length;
+  const i=cursor<0?n-1:min(cursor,n-1),q=history[i]||empty();
+  mid(n?'第 '+(i+1)+' / '+n+' 次采样　　入队 '+q.added.length+'　出队 '+q.taken.length:'通过测试后走几步，这里会显示实际足迹。',640,298,21,ivory);
+  slots(q,310,350);
+  mid('队首 front = '+q.front+'　　队尾 rear = '+q.rear+'　　待跟随 '+q.points.length+' / 64',640,435,20,mint,sans);
+  button(307,479,147,47,'上一步',i>0?()=>{cursor=i-1}:null,false,18);
+  button(466,479,147,47,'下一步',i<n-1?()=>{cursor=i+1}:null,false,18);
+  button(635,479,332,47,inspect?'收起实时足迹':'边走边看足迹',ready()?()=>{inspect=!inspect;closeSheet()}:null,true,19)
+ }
+ return {routeTo,enter,resumeAfterPass,tick,arrive,paint,prompt,lesson,hud,reset(){cursor=-1},
+  get active(){return !!s},get locked(){return !!s?.locked},
+  get live(){return inspect},get state(){return s}}
+}
+
+// 仅在课堂版装入。结果来自当次操作执行的 C 程序。

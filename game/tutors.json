@@ -1,0 +1,2474 @@
+{
+  "01": [
+    {
+      "title": "先认清这三个参数",
+      "fn": "init_cover",
+      "guide": "找到已有的 init_cover 函数头。menu 是菜单的地址，order 给出显示顺序，n 是这次有几章。接下来写在它的花括号里。 模板已有函数头和外层花括号。用后面的步骤替换里面的占位代码。",
+      "example": "拿「转、起、结、承」试一次。章目编号依次是 2、0、3、1，排在最前面的章目编号未必是 0。",
+      "question": "若 order 是 [2, 0, 3, 1]，第一张章目的编号是多少？",
+      "choices": [
+        "0",
+        "2"
+      ],
+      "correct": 1,
+      "why": "方括号里的下标代表位置。第一张在位置 0，读 order[0] 得到编号 2。",
+      "code": "int init_cover(ChapterMenu *menu, const int order[], int n) {"
+    },
+    {
+      "title": "把书签先收起来",
+      "fn": "init_cover",
+      "guide": "menu 指向整个菜单。用箭头 -> 找到它的 current 成员。把 NULL 赋给这个指针，表示暂时没有选中任何章目。",
+      "example": "上次我停在「结」。重新建环前先清空书签，这样即使这次一章都没有，也不会误选旧的「结」。",
+      "question": "想让 current 暂时不指向任何结点，应该赋什么值？",
+      "choices": [
+        "NULL",
+        "章目起的地址"
+      ],
+      "correct": 0,
+      "why": "NULL 是空指针。章目「起」虽然编号为 0，结点本身仍有地址。",
+      "code": "    menu->current = NULL;"
+    },
+    {
+      "title": "菜单为空就停下来",
+      "fn": "init_cover",
+      "guide": "两个等号用来比较。若 n 等于 0，立刻返回 −1。后面要读第一张卡片，还要对 n 求余，所以得先排除空菜单。",
+      "example": "把四张卡都拿走，再按方向键。我们希望保持空选中，给游戏一个 −1，告诉它暂时没有章目。",
+      "question": "没有章目时，能读 order[0] 吗？",
+      "choices": [
+        "可以",
+        "不能"
+      ],
+      "correct": 1,
+      "why": "n 为 0 时没有第一项，先退出也能避免后面的除零错误。",
+      "code": "    if (n == 0) return -1;"
+    },
+    {
+      "title": "按位置逐个查看",
+      "fn": "init_cover",
+      "guide": "for 的圆括号里分三段。int i = 0 让位置从零开始，i < n 决定是否继续，++i 让位置向右移一格。",
+      "example": "摆三张卡，手指依次指向第 0、1、2 格。移到第 3 格就该停了。",
+      "question": "n 等于 3 时，最后一个有效下标是几？",
+      "choices": [
+        "3",
+        "2"
+      ],
+      "correct": 1,
+      "why": "从 0 开始数，最后一格的下标始终是 n − 1。",
+      "code": "    for (int i = 0; i < n; ++i) {"
+    },
+    {
+      "title": "找到这张卡的地址",
+      "fn": "init_cover",
+      "guide": "从里往外读。order[i] 取出编号，menu->nodes[编号] 找到结点。前面的 & 取地址，Chapter *node 用来记住这个地址。",
+      "example": "假设第一张显示「转」。我先读出它的编号 2，再去菜单里找到 nodes[2]，用 node 指着它。",
+      "question": "如果 order[0] 是 2，第一轮 node 应指向哪一格？",
+      "choices": [
+        "nodes[2]",
+        "nodes[0]"
+      ],
+      "correct": 0,
+      "why": "i 表示显示位置。先用 order 把位置换成编号，再按编号取地址。",
+      "code": "        Chapter *node = &menu->nodes[order[i]];"
+    },
+    {
+      "title": "在结点里写下编号",
+      "fn": "init_cover",
+      "guide": "node 是指针，node->id 就是它指向的那一格里的编号。用一个等号，把右边的编号写进左边。",
+      "example": "「转」被排在第 0 位，编号仍然是 2。所以这一轮写进去的是 2。",
+      "question": "书页调换位置后，结点里的 id 跟谁一致？",
+      "choices": [
+        "章目编号",
+        "屏幕位置"
+      ],
+      "correct": 0,
+      "why": "调整的是左右邻居，章目本身的编号始终不变。",
+      "code": "        node->id = order[i];"
+    },
+    {
+      "title": "让第一张能往左翻",
+      "fn": "init_cover",
+      "guide": "先算左边的位置。加上 n 再减 1，可以避免负下标。% n 把位置绕回有效范围，再查 order 并把邻居的地址交给 prev。",
+      "example": "从「转、起、结、承」最左边出发。位置 (0 + 4 − 1) % 4 得到 3，第 3 格是「承」，编号 1。",
+      "question": "四章按起、承、转、结排列。从起向左会落在哪一章？",
+      "choices": [
+        "结",
+        "承"
+      ],
+      "correct": 0,
+      "why": "首尾相连，第一张的左邻是最后一张。",
+      "code": "        node->prev = &menu->nodes[order[(i+n-1) % n]];"
+    },
+    {
+      "title": "让最后一张能往右翻",
+      "fn": "init_cover",
+      "guide": "右邻的位置是 (i + 1) % n。把它换成章目编号，再取结点地址，存入 next。末尾的大括号结束本轮。",
+      "example": "只放一张「承」。位置 (0 + 1) % 1 还是 0，所以向左、向右都会回到它自己。",
+      "question": "只有一个结点时，next 应指向谁？",
+      "choices": [
+        "NULL",
+        "它自己"
+      ],
+      "correct": 1,
+      "why": "即使只有一章也要构成环，否则按下一次右键就找不到章目了。",
+      "code": "        node->next = &menu->nodes[order[(i+1) % n]];\n    }",
+      "notes": [
+        "算出右邻居的显示位置，再查编号并取地址。最后一张会指回第一张。",
+        "这个右花括号结束 for。选中首章的操作要写在循环外。"
+      ]
+    },
+    {
+      "title": "把书签放回首项",
+      "fn": "init_cover",
+      "guide": "走出循环后，再看一次 order[0]。current 保存的是地址，所以记得用 & 取出对应结点的地址。",
+      "example": "这次交换成「承、起」，我把书签放在第一张「承」上。它在数组里住的是 nodes[1]。",
+      "question": "若顺序是 [1, 0]，current 该指向谁？",
+      "choices": [
+        "编号 0",
+        "编号 1"
+      ],
+      "correct": 1,
+      "why": "首项由 order[0] 决定。把下标写死成 0 就会漏掉换序的情况。",
+      "code": "    menu->current = &menu->nodes[order[0]];"
+    },
+    {
+      "title": "告诉游戏选中了哪一章",
+      "fn": "init_cover",
+      "guide": "第一支箭头取到书签，第二支箭头读出它所指章目的 id。函数返回 int，所以把编号交给游戏。最后合上函数的大括号。",
+      "example": "我指着「转」时，书签存地址，封面拿到编号 2，就知道该亮起哪一个字。",
+      "question": "init_cover 最后交给游戏的是什么？",
+      "choices": [
+        "结点地址",
+        "章目编号"
+      ],
+      "correct": 1,
+      "why": "函数头里的 int 说明要交回一个整数。",
+      "code": "    return menu->current->id;\n}",
+      "notes": [
+        "先沿 current 找到选中的结点，再把它的编号返回给游戏。",
+        "这里是 init_cover 的结束位置。模板已有这个右花括号，确认它只出现一次。"
+      ]
+    },
+    {
+      "title": "按键前先看书签",
+      "fn": "move_cover",
+      "guide": "现在找到第二个函数 move_cover，函数头已经有了。叹号 ! 表示取反，书签为空时先退出，不能在空指针上继续找邻居。",
+      "example": "空白封面上试着按一次左键。找不到书签时返回 −1，保持原样。",
+      "question": "书签为空时能读 current->prev 吗？",
+      "choices": [
+        "可以",
+        "不能"
+      ],
+      "correct": 1,
+      "why": "空指针没有可访问的成员，必须在使用箭头前判断。",
+      "code": "int move_cover(ChapterMenu *menu, RingOp direction) {\n    if (!menu->current) return -1;",
+      "notes": [
+        "在右侧找到已有的 move_cover 函数头，保留它和外层花括号。接下来用自己的实现替换函数里的占位代码。",
+        "! 表示取反。还没选中章节时直接返回 −1，后面就不会访问空指针。"
+      ]
+    },
+    {
+      "title": "沿着箭头走一步",
+      "fn": "move_cover",
+      "guide": "问号前是条件，成立就取 prev，否则取 next。把选出的地址重新交给 current，左右链本身保持不变。",
+      "example": "我从「起」向右到「承」，再向左就回到「起」。只挪动书签，整圈的先后顺序都保留下来。",
+      "question": "按方向键时，需要重新建立整条链吗？",
+      "choices": [
+        "只移动 current",
+        "重新建环"
+      ],
+      "correct": 0,
+      "why": "左右邻居已经记在结点里，沿指针走一步就够了。",
+      "code": "    menu->current = direction == LEFT ? menu->current->prev : menu->current->next;"
+    },
+    {
+      "title": "交回新编号",
+      "fn": "move_cover",
+      "guide": "移动完成后再读 id。用这一行替换模板中剩余的占位返回值，检查两个函数的右花括号是否都在。",
+      "example": "试试连续按左、右、右。按起、承、转、结排列，从起出发，依次选中结、起、承。",
+      "question": "从起出发，先往左再往右，应该选中谁？",
+      "choices": [
+        "承",
+        "起"
+      ],
+      "correct": 1,
+      "why": "两次操作沿同一条连接往返。跑完测试再回封面试试方向键。",
+      "code": "    return menu->current->id;\n}",
+      "notes": [
+        "移动完成后，返回新结点的 id，游戏就知道该显示哪一章。",
+        "这里是 move_cover 的结束位置。模板已有这个右花括号，确认它只出现一次。"
+      ]
+    }
+  ],
+  "02": [
+    {
+      "title": "先接住木箱里的物品",
+      "fn": "bag_add",
+      "guide": "在已有的 bag_add 里检查三个参数。head 是头结点的地址，itemId 是物品编号，quantity 是新增数量。任一条件不合法就返回 0。",
+      "example": "打开木箱后，如果登记的数量是零，这次就不要改行囊。再试试编号为 0、数量为 1 的情况。",
+      "question": "编号为 0 本身合法吗？",
+      "choices": [
+        "合法",
+        "不合法"
+      ],
+      "correct": 0,
+      "why": "只有负编号才非法，新增数量则必须大于零。",
+      "code": "int bag_add(BagNode *head, int itemId, int quantity) {\n    if (!head || itemId < 0 || quantity <= 0) return 0;",
+      "notes": [
+        "在右侧找到已有的 bag_add 函数头，保留它和外层花括号。接下来用自己的实现替换函数里的占位代码。",
+        "三个条件用两个竖线连接。头指针为空、编号为负或数量不为正，任一个成立就返回 0。"
+      ]
+    },
+    {
+      "title": "记住头结点",
+      "fn": "bag_add",
+      "guide": "声明 BagNode 类型的指针 tail，让它从 head 出发。头结点只负责带路，里面不存放真正的物品。",
+      "example": "空行囊里只有头结点。把它当作当前的尾巴，第一件物品就能接在它后面。",
+      "question": "空行囊中 tail 从哪儿出发？",
+      "choices": [
+        "head->next",
+        "head"
+      ],
+      "correct": 1,
+      "why": "第一件物品还没出现，head->next 为空，但 head 可以接住新结点。",
+      "code": "    BagNode *tail = head;"
+    },
+    {
+      "title": "顺着链走到下一件",
+      "fn": "bag_add",
+      "guide": "while 的条件先看后面有没有结点。有的话，执行 tail = tail->next，让指针前进一格。",
+      "example": "行囊里先是木剑，再是金创药。从头结点出发，第一次前进到木剑，第二次才到金创药。",
+      "question": "没有后继时还要前进一步吗？",
+      "choices": [
+        "停在原处",
+        "再走一步"
+      ],
+      "correct": 0,
+      "why": "停住的 tail 就是稍后可以接新物品的尾结点。",
+      "code": "    while (tail->next) {\n        tail = tail->next;",
+      "notes": [
+        "先检查后面还有没有结点。最后一个结点的 next 是 NULL，条件就不成立了。",
+        "前进一步，第一次会从头结点走到第一种物品。下面的 if 仍写在循环里面。"
+      ]
+    },
+    {
+      "title": "检查是否已经有了",
+      "fn": "bag_add",
+      "guide": "用 == 比较编号。找到同一种物品时，先算离 INT_MAX 还有多少余量。数量过大就返回 0，不能先把两个数相加。",
+      "example": "已有一瓶药，又拿到两瓶。先核对编号，再看能不能装下这两瓶。",
+      "question": "原数量等于 INT_MAX，还能再加一份吗？",
+      "choices": [
+        "不能",
+        "可以"
+      ],
+      "correct": 0,
+      "why": "有符号整数相加可能溢出，先用上限减掉原数量再比较。",
+      "code": "        if (tail->itemId == itemId) {\n            if (quantity > INT_MAX - tail->quantity) return 0;",
+      "notes": [
+        "用两个等号比较物品编号。匹配时才进入这对花括号。",
+        "用最大整数减去已有数量。新增数量超过剩余空间就退出，避免加法溢出。"
+      ]
+    },
+    {
+      "title": "同种物品合并数量",
+      "fn": "bag_add",
+      "guide": "+= 把右边的数量加进原数量里。立即返回 1 退出函数。两个右花括号依次结束判断和查找循环。",
+      "example": "一瓶加两瓶，行囊里还是一行金创药，数量变为 3。",
+      "question": "找到已有物品后，还要走到尾部再建一个吗？",
+      "choices": [
+        "继续尾插",
+        "直接返回"
+      ],
+      "correct": 1,
+      "why": "同一编号只保留一个结点，找到后原地更新就好。",
+      "code": "            tail->quantity += quantity;\n            return 1;\n        }\n    }",
+      "notes": [
+        "+= 把新增数量加进已有的这一格。",
+        "返回 1 表示合并成功。函数到这里就结束，无需再分配结点。",
+        "这个右花括号和比较编号的 if 配对。",
+        "这个右花括号和 while 配对。走到循环外说明没有同种物品。"
+      ]
+    },
+    {
+      "title": "给新物品留出空间",
+      "fn": "bag_add",
+      "guide": "循环结束还没找到，才需要 malloc。sizeof *node 是整个结点的大小。若没有申请到空间，返回 0。",
+      "example": "木剑后面要加一瓶药。我先把新结点准备好，失败时木剑后面依然为空。",
+      "question": "该申请多少字节？",
+      "choices": [
+        "sizeof *node",
+        "sizeof node"
+      ],
+      "correct": 0,
+      "why": "node 是指针，*node 才指代整个物品结点。",
+      "code": "    BagNode *node = malloc(sizeof *node);\n    if (!node) return 0;",
+      "notes": [
+        "sizeof *node 是一个完整结点需要的字节数。malloc 返回新空间的地址。",
+        "申请失败时 node 是空指针。此时直接返回 0，原链表仍然完好。"
+      ]
+    },
+    {
+      "title": "写好物品再接到尾部",
+      "fn": "bag_add",
+      "guide": "按结构体字段顺序填入编号、数量和空后继，再让 tail 的 next 指向新结点。成功返回 1。",
+      "example": "从空行囊开始，先装木剑，再装药。两次尾插后，头结点沿 next 依次找到木剑和药。",
+      "question": "新尾结点的 next 应是什么？",
+      "choices": [
+        "NULL",
+        "head"
+      ],
+      "correct": 0,
+      "why": "行囊用单链表，最后一个结点要以空指针结束。",
+      "code": "    *node = (BagNode){itemId, quantity, NULL};\n    tail->next = node;\n    return 1;\n}",
+      "notes": [
+        "星号让我们写入结点本身。按成员次序填入物品编号、数量和空的后继指针。",
+        "把新结点接到尾部。行囊原来为空时，tail 就是头结点。",
+        "返回 1，告诉游戏这件物品已入袋。",
+        "这里是 bag_add 的结束位置。模板已有这个右花括号，确认它只出现一次。"
+      ]
+    }
+  ],
+  "03": [
+    {
+      "title": "找到药之前记住前一格",
+      "fn": "bag_consume",
+      "guide": "先在已有的 bag_consume 里排除空指针、负编号和非正用量。prev 指向头结点，负责记住待查物品前面的结点。",
+      "example": "我把药放在第一格。用完它时，头结点的 next 要指向第二格，所以要先记住头结点。",
+      "question": "若药排第一，它的前驱是谁？",
+      "choices": [
+        "头结点",
+        "药自己"
+      ],
+      "correct": 0,
+      "why": "删除第一格同样需要修改前驱的 next。",
+      "code": "int bag_consume(BagNode *head, int itemId, int quantity) {\n    if (!head || itemId < 0 || quantity <= 0) return 0;\n    BagNode *prev = head;",
+      "notes": [
+        "在右侧找到已有的 bag_consume 函数头，保留它和外层花括号。接下来用自己的实现替换函数里的占位代码。",
+        "任一参数不合法就返回 0，不动行囊。",
+        "prev 指向目标的前一格。先指向头结点，这样也能删除第一件物品。"
+      ]
+    },
+    {
+      "title": "看下一件是否是药",
+      "fn": "bag_consume",
+      "guide": "先检查 prev->next 存在，再比较编号。&& 左边不成立时右边不会执行。编号不对才把 prev 向后移。",
+      "example": "木剑、药、铜戒依次相连。看到下一件是药，就停在木剑上。",
+      "question": "找到药时，prev 应指向哪一件？",
+      "choices": [
+        "药的前一件",
+        "药的后一件"
+      ],
+      "correct": 0,
+      "why": "后面要从前驱绕过药，不能把前驱的位置丢了。",
+      "code": "    while (prev->next && prev->next->itemId != itemId) {\n        prev = prev->next;\n    }",
+      "notes": [
+        "先确认下一格存在，再读编号。&& 左边不成立时，右边不会执行。",
+        "下一格还不是目标，就把 prev 向后挪一格。",
+        "这里结束 while。现在下一格是目标或空指针。"
+      ]
+    },
+    {
+      "title": "先核对余量",
+      "fn": "bag_consume",
+      "guide": "item 是 prev 后面的物品。若它不存在或数量不够，直接返回 0，不移动任何连接。",
+      "example": "我只有一瓶药，却要用两瓶。这次一瓶也不扣，行囊仍保留原样。",
+      "question": "只剩 1 份，要用 2 份，扣几份？",
+      "choices": [
+        "0",
+        "1"
+      ],
+      "correct": 0,
+      "why": "用量不足整次操作失败，不允许只扣一部分。",
+      "code": "    BagNode *item = prev->next;\n    if (!item || item->quantity < quantity) return 0;",
+      "notes": [
+        "把下一格的地址单独存为 item，这样 prev 仍指向它的前一格。",
+        "没找到或者存量不足时返回 0。左边为真时，右边不会去读空地址。"
+      ]
+    },
+    {
+      "title": "最后一瓶用完了",
+      "fn": "bag_consume",
+      "guide": "先把 item 的后继交给 prev->next，再用 free 释放 item。释放之后不能再读它的成员。",
+      "example": "木剑 → 药 → 铜戒。先让木剑直接连上铜戒，再移走空瓶。",
+      "question": "能先 free(item) 再读 item->next 吗？",
+      "choices": [
+        "可以",
+        "不能"
+      ],
+      "correct": 1,
+      "why": "释放后原来的空间已经不可访问，先接好链。",
+      "code": "    if (item->quantity == quantity) {\n        prev->next = item->next;\n        free(item);",
+      "notes": [
+        "先处理库存刚好用光的情况。",
+        "让前一格直接连到后一格，链表中就跳过了 item。",
+        "现在可以释放 item。后面别再通过这个指针读数据。"
+      ]
+    },
+    {
+      "title": "还剩药就只减数量",
+      "fn": "bag_consume",
+      "guide": "else 对应还有剩余的情况。用 -= 从原数量扣掉这次用量，结点和前后连接都保留。",
+      "example": "金创药有三份，用一份后变成两份。下一次打开行囊，它仍排在原来的位置。",
+      "question": "还有药时需要释放结点吗？",
+      "choices": [
+        "保留结点",
+        "释放结点"
+      ],
+      "correct": 0,
+      "why": "剩余物品还要用原结点保存，只修改数量。",
+      "code": "    } else {\n        item->quantity -= quantity;\n    }",
+      "notes": [
+        "先合上用光的分支。else 对应的是数量充足且还有剩余。",
+        "从原数量里扣掉本次用量，保留这个结点。",
+        "合上 else。两条成功路径都将走到下一行。"
+      ]
+    },
+    {
+      "title": "把用药结果交回去",
+      "fn": "bag_consume",
+      "guide": "删除和扣减两条成功路径都会走到 return 1。游戏收到成功信号才处理恢复体力的效果。",
+      "example": "我先用一瓶，再把剩下的用掉。两次都成功，最后才看见这行物品消失。",
+      "question": "恰好用完时返回几？",
+      "choices": [
+        "0",
+        "1"
+      ],
+      "correct": 1,
+      "why": "最后一瓶也用成功了，返回值表示操作有没有成功。",
+      "code": "    return 1;\n}",
+      "notes": [
+        "在分支外返回 1，表示物品已经消耗。",
+        "这里是 bag_consume 的结束位置。模板已有这个右花括号，确认它只出现一次。"
+      ]
+    }
+  ],
+  "04": [
+    {
+      "title": "让两枚符文一起进来",
+      "fn": "mirrors",
+      "guide": "在 is_symmetric 上方另写一个辅助函数 mirrors。参数 a 和 b 各指向一枚符文。static 让这个函数只在当前文件里使用。",
+      "example": "我把镜面左右两枝一起拿过来，每次只看一对。往下走时，也把相对的两枝成对交给同一个函数。",
+      "question": "每次比较要传入几个结点指针？",
+      "choices": [
+        "两个",
+        "一个"
+      ],
+      "correct": 0,
+      "why": "镜像需要同时看到左右两侧，指针也可能为空。",
+      "code": "static bool mirrors(const TreeNode *a, const TreeNode *b) {"
+    },
+    {
+      "title": "树枝走到尽头怎么办",
+      "fn": "mirrors",
+      "guide": "有一边为空就先停下。此时 a == b 只有在两边都为空时才成立。先做这一步，后面才能安全地读符文值。",
+      "example": "左边的枝头已经空了，右边却还有一枚符文。哪怕上面全都相同，这里也对不上。",
+      "question": "两边同时为空，算对称吗？",
+      "choices": [
+        "算",
+        "不算"
+      ],
+      "correct": 0,
+      "why": "两侧都没有多余的枝条，刚好相配。",
+      "code": "    if (!a || !b) return a == b;"
+    },
+    {
+      "title": "先比较这一对",
+      "fn": "mirrors",
+      "guide": "用 == 比较两枚符文的 value。行尾的 && 表示还需要下一项也成立，这一句还没写完。",
+      "example": "两枚符文形状对应，刻的数字却分别是 3 和 8。这一对当场就能判错。",
+      "question": "当前两个值相同，能马上断定整棵树对称吗？",
+      "choices": [
+        "还要看子树",
+        "可以"
+      ],
+      "correct": 0,
+      "why": "值相同只是第一项条件，左右分支的结构也要比较。",
+      "code": "    return a->value == b->value &&"
+    },
+    {
+      "title": "先看外侧两枝",
+      "fn": "mirrors",
+      "guide": "镜子的左边会翻到右边。让函数再次调用自己，比较 a 的左孩子和 b 的右孩子。",
+      "example": "我从两边都往外走。左侧往左，右侧往右，正好落在镜中相对的位置。",
+      "question": "a 的左孩子与 b 的哪一边相比？",
+      "choices": [
+        "左孩子",
+        "右孩子"
+      ],
+      "correct": 1,
+      "why": "镜像后左右方向互换。",
+      "code": "           mirrors(a->left, b->right) &&"
+    },
+    {
+      "title": "再看内侧两枝",
+      "fn": "mirrors",
+      "guide": "内侧是 a 的右孩子和 b 的左孩子。用分号结束整条 return 语句，再合上辅助函数的花括号。",
+      "example": "如果外侧已经亮起，而内侧有一边缺了一枚符文，封印仍然不能解开。",
+      "question": "外侧相同、内侧不同，结果是什么？",
+      "choices": [
+        "false",
+        "true"
+      ],
+      "correct": 0,
+      "why": "三个条件用 && 连接，必须全部成立。",
+      "code": "           mirrors(a->right, b->left);\n}",
+      "notes": [
+        "内侧两枝也要交叉比较。句末的分号结束从 return 开始的整条语句。",
+        "合上新写的 mirrors 函数。下面回到模板中已有的 is_symmetric。"
+      ]
+    },
+    {
+      "title": "从镜心开始验证",
+      "fn": "is_symmetric",
+      "guide": "回到已有的 is_symmetric。空树直接通过，否则把根的两棵子树交给 mirrors。双竖线表示两个条件满足一个就够了。",
+      "example": "只有镜心一枚符文时，它的左右两边同时为空。走到刚才的停止条件，返回真。",
+      "question": "单个根结点算对称吗？",
+      "choices": [
+        "不算",
+        "算"
+      ],
+      "correct": 1,
+      "why": "左右子树都是空树。用这一例检查递归是否会正确停止。",
+      "code": "bool is_symmetric(TreeNode *root) {\n    return !root || mirrors(root->left, root->right);\n}",
+      "notes": [
+        "在右侧找到已有的 is_symmetric 函数头，保留它和外层花括号。接下来用自己的实现替换函数里的占位代码。",
+        "空树直接判为对称。否则用刚写的 mirrors 比较根的左右子树。",
+        "这里是 is_symmetric 的结束位置。模板已有这个右花括号，确认它只出现一次。"
+      ]
+    }
+  ],
+  "05": [
+    {
+      "title": "先看足迹有没有放满",
+      "fn": "enqueue",
+      "guide": "在 enqueue 里读 q->size。若它已经等于 CAPACITY，就返回 0，让原来的足迹保持不动。",
+      "example": "举个小队列的例子。三格都放着脚印，第四枚来了也不能覆盖第一枚。",
+      "question": "队列已满，rear 还要前进吗？",
+      "choices": [
+        "不动",
+        "前进"
+      ],
+      "correct": 0,
+      "why": "失败时队列所有字段都要保持原样。",
+      "code": "int enqueue(TrailQueue *q, Position pos) {\n    if (q->size == CAPACITY) return 0;",
+      "notes": [
+        "在右侧找到已有的 enqueue 函数头，保留它和外层花括号。接下来用自己的实现替换函数里的占位代码。",
+        "size 等于容量就直接返回 0，不能覆盖最早的脚印。"
+      ]
+    },
+    {
+      "title": "把新脚印放在队尾",
+      "fn": "enqueue",
+      "guide": "rear 是下一次写入的位置。先把参数 pos 整体放入 data 对应的一格，横纵坐标会一起复制。",
+      "example": "假如 rear 为 2，我把新脚印放进第 2 格。符鬼仍然从最早那枚开始跟。",
+      "question": "下一次写入用哪个下标？",
+      "choices": [
+        "rear",
+        "front"
+      ],
+      "correct": 0,
+      "why": "front 负责读最早的足迹，rear 负责写新的足迹。",
+      "code": "    q->data[q->rear] = pos;"
+    },
+    {
+      "title": "绕回第一格",
+      "fn": "enqueue",
+      "guide": "队尾加一，再对容量取余。% 只留下余数，所以越过最后一格会回到零。",
+      "example": "实际容量是 64。刚写完第 63 格，64 除以 64 余 0，下一次就写第 0 格。",
+      "question": "rear 从 63 往前走一格是多少？",
+      "choices": [
+        "0",
+        "64"
+      ],
+      "correct": 0,
+      "why": "数组只有 0 到 63 这 64 个有效下标。",
+      "code": "    q->rear = (q->rear + 1) % CAPACITY;"
+    },
+    {
+      "title": "入队后多记一枚",
+      "fn": "enqueue",
+      "guide": "用 ++ 把 size 加一，再返回 1。记住摆放位置和脚印数量是两个不同的量。",
+      "example": "放满 64 个位置后，队尾绕回队首。看一眼 size，就能知道里面还有多少脚印。",
+      "question": "只凭 front 等于 rear 就能断定队空吗？",
+      "choices": [
+        "不能",
+        "能"
+      ],
+      "correct": 0,
+      "why": "队列放满时也可能首尾相遇，size 可以区分这两种情况。",
+      "code": "    ++q->size;\n    return 1;\n}",
+      "notes": [
+        "新脚印已写入，让有效脚印数增加 1。",
+        "返回 1，告诉调用者这次入队成功了。",
+        "这里是 enqueue 的结束位置。模板已有这个右花括号，确认它只出现一次。"
+      ]
+    },
+    {
+      "title": "取足迹前先判空",
+      "fn": "dequeue",
+      "guide": "现在写已有的 dequeue。!q->size 在数量为 0 时成立。此时直接返回 0，不动输出参数。",
+      "example": "符鬼已经走完最后一枚脚印。再来取时没有可给的位置，就让它等一等。",
+      "question": "队空时要往 pos 写一个原点吗？",
+      "choices": [
+        "写入原点",
+        "保留原值"
+      ],
+      "correct": 1,
+      "why": "坐标原点也可能是真实位置，不能用它代替失败信号。",
+      "code": "int dequeue(TrailQueue *q, Position *pos) {\n    if (!q->size) return 0;",
+      "notes": [
+        "在右侧找到已有的 dequeue 函数头，保留它和外层花括号。接下来用自己的实现替换函数里的占位代码。",
+        "size 等于 0 时没有脚印可取。直接返回 0，不要改动输出位置。"
+      ]
+    },
+    {
+      "title": "把最早的位置交出去",
+      "fn": "dequeue",
+      "guide": "pos 是调用者提供的地址。*pos 表示那个地址里的位置变量。把 front 所指的脚印复制进去。",
+      "example": "我先经过石桥，再经过柳树。符鬼第一次取到的应该是石桥的坐标。",
+      "question": "先入队 A，再入队 B，先取谁？",
+      "choices": [
+        "A",
+        "B"
+      ],
+      "correct": 0,
+      "why": "队首始终指向尚未取走的最早一项。",
+      "code": "    *pos = q->data[q->front];"
+    },
+    {
+      "title": "移走队首并更新数量",
+      "fn": "dequeue",
+      "guide": "front 向前移动一格，越界时绕回零。-- 让 size 减一。最后返回 1，原槽位不用清零。",
+      "example": "从仅有一枚脚印的队列取一次，数量变为零。再取一次就会被判空挡住。",
+      "question": "成功出队时哪个下标前进？",
+      "choices": [
+        "front",
+        "rear"
+      ],
+      "correct": 0,
+      "why": "出队改变读的位置，下一次写入的位置保持原样。",
+      "code": "    q->front = (q->front + 1) % CAPACITY;\n    --q->size;\n    return 1;\n}",
+      "notes": [
+        "把队首向后移一格，取余让它能从最后一格回到第 0 格。",
+        "取走了一个脚印，有效个数减 1。",
+        "返回 1，表示刚才已经把位置写给了调用者。",
+        "这里是 dequeue 的结束位置。模板已有这个右花括号，确认它只出现一次。"
+      ]
+    }
+  ],
+  "06": [
+    {
+      "title": "想清楚函数要求什么",
+      "fn": "stair_ways",
+      "guide": "找到 stair_ways。n 是台阶数，函数返回走法总数。先想象自己站在楼下，每一步只能上一级或两级。 模板已有函数头和外层花括号。用后面的步骤替换里面的占位代码。",
+      "example": "两级楼梯可以一步跨两级，也可以连走两个一级。我数出两条走法。",
+      "question": "两级台阶一共有多少种走法？",
+      "choices": [
+        "3 种",
+        "2 种"
+      ],
+      "correct": 1,
+      "why": "列出 1 加 1 和单独的 2，就没有其他走法了。",
+      "code": "int stair_ways(int n) {"
+    },
+    {
+      "title": "让递归有地方停下",
+      "fn": "stair_ways",
+      "guide": "第 0 级有一种走法，就是留在原地。第 1 级只能走一步。这两个输入都返回 1，用 n < 2 一起处理。",
+      "example": "要是没有第 0 级的那一种，最后一次直接跨两级的走法就会漏掉。",
+      "question": "已经站在目标处，一步不走算几种？",
+      "choices": [
+        "1 种",
+        "0 种"
+      ],
+      "correct": 0,
+      "why": "空的走法也要保留，递归才能正确计算两级的情况。",
+      "code": "    if (n < 2) return 1;"
+    },
+    {
+      "title": "把最后一步分成两类",
+      "fn": "stair_ways",
+      "guide": "最后跨一级就从 n−1 来，跨两级就从 n−2 来。让函数分别求两处的走法数，相加后返回。每次调用的 n 都更小。",
+      "example": "到第 3 级，先到第 2 级再走一步有两种。先到第 1 级再跨两级有一种，合起来三种。",
+      "question": "第 4 级的走法数是多少？",
+      "choices": [
+        "5",
+        "4"
+      ],
+      "correct": 0,
+      "why": "第 3 级有 3 种，第 2 级有 2 种。本题要用递归，下一题再减少重复计算。",
+      "code": "    return stair_ways(n - 1) + stair_ways(n - 2);\n}",
+      "notes": [
+        "用这行替换占位返回。最后走一级就从 n−1 来，走两级就从 n−2 来，把两种走法数相加。",
+        "这里是 stair_ways 的结束位置。模板已有这个右花括号，确认它只出现一次。"
+      ]
+    }
+  ],
+  "07": [
+    {
+      "title": "先留下最近两级",
+      "fn": "stair_ways_fast",
+      "guide": "在 stair_ways_fast 中定义两个整数。previous 保存第 0 级的走法数，current 保存第 1 级的走法数，初值都是 1。",
+      "example": "我在纸上只留两个格子，写下 1 和 1。再算一级时只需这两个旧数。",
+      "question": "一开始 current 的值是多少？",
+      "choices": [
+        "1",
+        "0"
+      ],
+      "correct": 0,
+      "why": "走到第一级只有一种走法。n 为零时答案也恰好是 1。",
+      "code": "int stair_ways_fast(int n) {\n    int previous = 1, current = 1;",
+      "notes": [
+        "在右侧找到已有的 stair_ways_fast 函数头，保留它和外层花括号。接下来用自己的实现替换函数里的占位代码。",
+        "previous 表示到第 0 级的走法数，current 表示到第 1 级的走法数，两者都是 1。"
+      ]
+    },
+    {
+      "title": "从第二级算到目标",
+      "fn": "stair_ways_fast",
+      "guide": "step 从 2 开始。条件使用 <=，这样走到第 n 级时还会算最后一次。每轮加一级。",
+      "example": "目标是第 4 级，就依次计算 2、3、4。若目标是第 1 级，循环一次也不用进。",
+      "question": "n 为 4 时，循环体执行几次？",
+      "choices": [
+        "3 次",
+        "4 次"
+      ],
+      "correct": 0,
+      "why": "第 0、1 级已经知道，剩下第 2、3、4 级需要计算。",
+      "code": "    for (int step = 2; step <= n; ++step) {"
+    },
+    {
+      "title": "先算出新答案",
+      "fn": "stair_ways_fast",
+      "guide": "把 previous 与 current 相加，暂时存到 next 里。别急着改两个旧变量，求和时两个都要用。",
+      "example": "一格写着 2，另一格写着 3。先把 5 写在旁边，再移动两个旧数。",
+      "question": "旧值为 2 和 3，next 是多少？",
+      "choices": [
+        "5",
+        "6"
+      ],
+      "correct": 0,
+      "why": "最后一步来自前一级或前两级，把两类走法相加。",
+      "code": "        int next = previous + current;"
+    },
+    {
+      "title": "把两个数一起往前挪",
+      "fn": "stair_ways_fast",
+      "guide": "先让 previous 接住旧的 current，再让 current 接住 next。顺序反了就会弄丢旧的 current。",
+      "example": "我把 2、3 更新为 3、5。手里保留的是刚算完的两级，下一轮就能得到 8。",
+      "question": "更新前为 2、3，更新后是哪一对？",
+      "choices": [
+        "3、5",
+        "5、5"
+      ],
+      "correct": 0,
+      "why": "先保存旧的 3，再把新得到的 5 放到后一个位置。",
+      "code": "        previous = current;\n        current = next;\n    }",
+      "notes": [
+        "先把旧的 current 交给 previous。算好的和还存在 next 中。",
+        "现在才把 next 写进 current。两格都向前移动了一级。",
+        "结束 for。下一行在循环外，等所有台阶都算完再返回。"
+      ]
+    },
+    {
+      "title": "返回刚算完的一级",
+      "fn": "stair_ways_fast",
+      "guide": "循环结束后交回 current。整个函数只用几个整数，不需要再调用上一题的递归函数。",
+      "example": "在第 4 级停下时，纸上的两个数是 3 和 5。我要拿后一个去回答贺老伯。",
+      "question": "第 4 级应返回哪个变量？",
+      "choices": [
+        "previous",
+        "current"
+      ],
+      "correct": 1,
+      "why": "current 已经走到目标那一级，previous 还在前一级。",
+      "code": "    return current;\n}",
+      "notes": [
+        "交回第 n 级的走法数。若 n 小于 2，没有执行循环，current 仍然是 1。",
+        "这里是 stair_ways_fast 的结束位置。模板已有这个右花括号，确认它只出现一次。"
+      ]
+    }
+  ],
+  "08": [
+    {
+      "title": "认清手里的签",
+      "fn": "shuffle",
+      "guide": "找到 shuffle。arr 存着竹签，n 表示签数。void 表示不返回数值，直接调整原数组。文件开头需要包含标准库 stdlib.h。 模板已有函数头和外层花括号。用后面的步骤替换里面的占位代码。",
+      "example": "我手里拿的是药铺原来的签盒。改好顺序，盒子本身就能交还给大家。",
+      "question": "打乱后把结果放在哪里？",
+      "choices": [
+        "另一个局部数组",
+        "原数组 arr"
+      ],
+      "correct": 1,
+      "why": "游戏会继续使用传进来的同一盒竹签。",
+      "code": "void shuffle(int arr[], int n) {"
+    },
+    {
+      "title": "从最后一格开始",
+      "fn": "shuffle",
+      "guide": "数组从 0 编号，最后一格是 n−1。每轮把一支签放到位置 i，接着 --i 缩小还能打乱的范围。",
+      "example": "四支签对应格子 0、1、2、3。先确定第 3 格，再确定第 2 格，然后第 1 格。",
+      "question": "四支签需要抽几次？",
+      "choices": [
+        "4 次",
+        "3 次"
+      ],
+      "correct": 1,
+      "why": "只剩一格时已经没有选择，不必再调用一次随机函数。",
+      "code": "    for (int i = n - 1; i > 0; --i) {"
+    },
+    {
+      "title": "从还没定下的签里抽一支",
+      "fn": "shuffle",
+      "guide": "每轮调用一次 rand()。对 i+1 取余后，结果从 0 到 i。课堂程序已设置种子，函数中无需再调 srand。",
+      "example": "还剩下标 0、1、2 三支。假如随机数是 8，8 除以 3 余 2，当前这支也能留在原位。",
+      "question": "i 为 2 时，要对几取余？",
+      "choices": [
+        "2",
+        "3"
+      ],
+      "correct": 1,
+      "why": "一共有 i+1 个候选位置。只对 i 取余会漏掉当前签。",
+      "code": "        int j = rand() % (i + 1);"
+    },
+    {
+      "title": "先把原签拿在手里",
+      "fn": "shuffle",
+      "guide": "声明一个临时整数 temp，把 arr[i] 原来的值存好。下一行会覆盖这一格，先保存才能找得回来。",
+      "example": "我准备把红签和白签互换。先把右手那支拿出来，再腾出位置给左手那支。",
+      "question": "直接覆盖 arr[i]，可能丢掉什么？",
+      "choices": [
+        "数组长度",
+        "原来那支签"
+      ],
+      "correct": 1,
+      "why": "临时变量保存被覆盖的值，交换时才能把它放回另一格。",
+      "code": "        int temp = arr[i];"
+    },
+    {
+      "title": "交换两支竹签",
+      "fn": "shuffle",
+      "guide": "把 arr[j] 放入 arr[i]，再把 temp 放回 arr[j]。最后结束循环和函数。两格相同时交换也安全。",
+      "example": "若抽中的就是末尾那支，自己跟自己交换，整盒签的内容仍然完整。",
+      "question": "抽到 j 等于 i，要重新抽一次吗？",
+      "choices": [
+        "不用",
+        "要"
+      ],
+      "correct": 0,
+      "why": "原签可以留在原位。重新抽会额外消耗一次随机数，也改变了抽签规则。",
+      "code": "        arr[i] = arr[j];\n        arr[j] = temp;\n    }\n}",
+      "notes": [
+        "原来的 arr[i] 已保存在 temp 里，现在可以用抽中的签覆盖它。",
+        "把 temp 中的原签放回 j 位置。即便 i 与 j 相等，签也不会丢。",
+        "结束 for。下一轮只会在还没固定的位置里抽签。",
+        "这里是 shuffle 的结束位置。模板已有这个右花括号，确认它只出现一次。"
+      ]
+    }
+  ],
+  "09": [
+    {
+      "title": "准备路标和队列",
+      "fn": "shortest_path",
+      "guide": "找到 shortest_path，保留原有的函数头。prev 记录每个路口是从哪里来的。queue 保存等待探索的路口。front 和 rear 都从 0 开始。",
+      "example": "咱们先拿两张纸。一张排好接下来该看谁，另一张记下每个人从哪个路口赶来。",
+      "question": "求出最短路后，要沿哪个数组倒着找路？",
+      "choices": [
+        "prev",
+        "queue"
+      ],
+      "correct": 0,
+      "why": "排队顺序里可能混着不同岔路。前驱才记录了每个路口的来处。",
+      "code": "int shortest_path(const Cave *g, int start, int end, int path[JUNCTIONS]) {\n    int prev[JUNCTIONS], queue[JUNCTIONS], front = 0, rear = 0;",
+      "notes": [
+        "在右侧找到已有的 shortest_path 函数头，保留它和外层花括号。接下来用自己的实现替换函数里的占位代码。",
+        "两个数组分别存前驱和待访问的路口。两个下标从 0 开始，此时队列为空。"
+      ]
+    },
+    {
+      "title": "给未发现的路口做标记",
+      "fn": "shortest_path",
+      "guide": "遍历 g->n 个路口，把每个 prev[i] 设为 −1。循环结束后，只要某格还是 −1，就说明这个路口还没发现。",
+      "example": "路口从 0 编号。若用零代表没走过，从第 0 号路口来的记录就会被误会。",
+      "question": "能用 0 当作没发现的标记吗？",
+      "choices": [
+        "能",
+        "不能"
+      ],
+      "correct": 1,
+      "why": "0 本身就是合法的路口编号，−1 更合适。",
+      "code": "    for (int i = 0; i < g->n; ++i) prev[i] = -1;"
+    },
+    {
+      "title": "让起点先入队",
+      "fn": "shortest_path",
+      "guide": "把起点的前驱设为自己，标明已经发现。用 queue[rear++] 先写当前一格，再让队尾下标加一。",
+      "example": "从 B 出发，先把 B 放进第一格并做好标记。将来别的路口再连回 B 时，就知道已经来过。",
+      "question": "为什么入队时就要标记起点？",
+      "choices": [
+        "防止反复入队",
+        "为了跳过起点"
+      ],
+      "correct": 0,
+      "why": "洞中的通道可能绕回原处，起点也只能入队一次。",
+      "code": "    prev[start] = start;\n    queue[rear++] = start;",
+      "notes": [
+        "把起点的前驱设成它自己，标记它已经被发现。",
+        "先在 rear 指定的位置放入起点，再让 rear 加 1。"
+      ]
+    },
+    {
+      "title": "按出队顺序留下足迹",
+      "fn": "shortest_path",
+      "guide": "只要 front 小于 rear，队里就还有路口。用 front++ 读出队首并前进，然后调用 visit_junction(u) 记录这一步。",
+      "example": "从 B 出发，先取出 B。按这张图的邻接表顺序，A、AE、V 依次加入队尾。回放里，第一个亮的路口就是 B。",
+      "question": "游戏该在哪个时刻记录路口？",
+      "choices": [
+        "回溯时",
+        "出队时"
+      ],
+      "correct": 1,
+      "why": "课堂需要看到逐层扩散的顺序，回溯只会看到最后选出的路。",
+      "code": "    while (front < rear) {\n        int u = queue[front++];\n        visit_junction(u);",
+      "notes": [
+        "front 小于 rear 时队列里还有路口，继续取出。",
+        "先取队首存入 u，再让 front 加 1。",
+        "把刚取出的路口告诉游戏。到达终点时也要记录，所以写在终点判断前。"
+      ]
+    },
+    {
+      "title": "检查是否到达祭场",
+      "fn": "shortest_path",
+      "guide": "已经记下当前路口，再比较 u 和 end。相同就用 break 跳出搜索循环，准备还原路线。",
+      "example": "假设我起步的地方就是祭场。起点仍会亮一次，然后搜寻结束，路线里只留下一个路口。",
+      "question": "起点等于终点时，记录几次访问？",
+      "choices": [
+        "0 次",
+        "1 次"
+      ],
+      "correct": 1,
+      "why": "先记录出队再判断终点，起点和终点重合也要留下足迹。",
+      "code": "        if (u == end) break;"
+    },
+    {
+      "title": "逐个查看相邻路口",
+      "fn": "shortest_path",
+      "guide": "degree[u] 告诉我们有几条通道。用 i 逐个取这一行里的邻居编号 g->adj[u][i]，记为 v。",
+      "example": "路口 C 的编号是 2。它有两个邻居，M 的编号是 12，D 的编号是 3。按邻接表顺序，先看 M，再看 D。",
+      "question": "若 degree[u] 等于 2，邻接表取哪两个下标？",
+      "choices": [
+        "0 和 1",
+        "1 和 2"
+      ],
+      "correct": 0,
+      "why": "邻居的编号可以很大，但它所在行的位置仍从 0 开始。",
+      "code": "        for (int i = 0; i < g->degree[u]; ++i) {\n            int v = g->adj[u][i];",
+      "notes": [
+        "g->degree[u] 是路口 u 的邻居个数。从第 0 个按给定次序访问。",
+        "从邻接表的第 u 行、第 i 列取出邻居编号，记在 v 中。"
+      ]
+    },
+    {
+      "title": "只记第一次发现的来路",
+      "fn": "shortest_path",
+      "guide": "若 v 已有前驱，就用 continue 跳过它。第一次发现 v 时先记下 u，再让 v 入队。两个右花括号结束邻居循环和队列循环。",
+      "example": "两条岔路在同一处汇合。先找到它的路口留下记号，后来者看见记号就直接走过。",
+      "question": "同一处路口被两条路发现，要入队几次？",
+      "choices": [
+        "1 次",
+        "2 次"
+      ],
+      "correct": 0,
+      "why": "第一次发现时已经标记。无权图按层探索，第一次到达的距离就是最短距离。",
+      "code": "            if (prev[v] != -1) continue;\n            prev[v] = u;\n            queue[rear++] = v;\n        }\n    }",
+      "notes": [
+        "若 v 已经有前驱，continue 会直接去看下一个邻居。",
+        "首次发现 v，记下它是从 u 来的。",
+        "马上把 v 放到队尾。它已经有路标，不会再次入队。",
+        "内层 for 到这里结束，u 的邻居全部检查完了。",
+        "外层 while 到这里结束。下面的代码等搜索完成后才执行。"
+      ]
+    },
+    {
+      "title": "确认终点有没有来路",
+      "fn": "shortest_path",
+      "guide": "搜索结束后，若终点的前驱仍为 −1，返回 0。能到达时，再把记录路线的长度从 0 开始数。",
+      "example": "假如一块巨石封死了通向祭场的所有路，队伍走空了，祭场仍没有前驱。",
+      "question": "终点不可达时返回几？",
+      "choices": [
+        "0",
+        "−1"
+      ],
+      "correct": 0,
+      "why": "−1 是搜索时使用的标记，接口要求不可达返回 0。",
+      "code": "    if (prev[end] == -1) return 0;\n    int length = 0;",
+      "notes": [
+        "如果终点仍没有前驱，就没有可走的路线，返回 0。",
+        "用 length 统计已经写入 path 的路口个数，初始为 0。"
+      ]
+    },
+    {
+      "title": "从终点一路往回找",
+      "fn": "shortest_path",
+      "guide": "从 end 开始，把当前路口写入 path 后让 length 增加一。到 start 就停止，否则让 u 变成 prev[u]，接着找。",
+      "example": "在解析里从 M 试走到 D。D 是从 C 来的，C 又从 M 来的，我会依次写出 D、C、M。先把起点也记下，才能停。",
+      "question": "倒着走到起点，要把它写进 path 吗？",
+      "choices": [
+        "要",
+        "不要"
+      ],
+      "correct": 0,
+      "why": "路线包含两个端点。先写后判断，起点不会被漏掉。",
+      "code": "    for (int u = end; ; u = prev[u]) {\n        path[length++] = u;\n        if (u == start) break;\n    }",
+      "notes": [
+        "从终点开始，每轮沿 prev 退一格。中间的条件留空，稍后用 break 退出。",
+        "把当前路口写到 path 的下一个空位，再让 length 增加 1。",
+        "连起点也写入后退出。否则起点指向自己，会不停地绕圈。",
+        "结束回溯。此时 path 的第一格是终点，最后一格是起点。"
+      ]
+    },
+    {
+      "title": "把路线翻回正向",
+      "fn": "shortest_path",
+      "guide": "第 i 项对应另一端的 length−1−i。用 temp 交换两端，走到一半就停。最中间的一项无须移动。",
+      "example": "刚才写下 D、C、M。只要交换首尾，纸上的路线就是 M、C、D。",
+      "question": "长度为 5 的路线要交换几对？",
+      "choices": [
+        "2 对",
+        "5 对"
+      ],
+      "correct": 0,
+      "why": "每次交换同时处理两个位置，走完整条路线反而又会翻回来。",
+      "code": "    for (int i = 0; i < length / 2; ++i) {\n        int j = length - 1 - i;\n        int temp = path[i];\n        path[i] = path[j];\n        path[j] = temp;\n    }",
+      "notes": [
+        "只走到一半。每次处理一对，走完整个数组会把它换回去。",
+        "第 i 格对应倒数第 i+1 格。最后一格的下标是 length−1。",
+        "先保存左边的编号，否则下一行会把它盖掉。",
+        "把右边的路口移到左边。",
+        "再把保存的左边编号放到右边。",
+        "合上循环。现在 path 已经从起点排到终点了。"
+      ]
+    },
+    {
+      "title": "返回经过的路口数",
+      "fn": "shortest_path",
+      "guide": "把 length 返回给游戏。这里数的是 path 中有效的路口，无须减一。检查函数结尾并运行测试。",
+      "example": "从 M 经过 C 到 D，一共经过三处路口、两段通道。要交给游戏的是 3。",
+      "question": "只有一条通道连接起终点，返回几？",
+      "choices": [
+        "2",
+        "1"
+      ],
+      "correct": 0,
+      "why": "有两个不同的端点，通道数比路口数少一。",
+      "code": "    return length;\n}",
+      "notes": [
+        "交回写入的路口数。若起点和终点相同，这个数是 1。",
+        "这里是 shortest_path 的结束位置。模板已有这个右花括号，确认它只出现一次。"
+      ]
+    }
+  ],
+  "10": [
+    {
+      "title": "先记住怎样收拾旧物",
+      "fn": "discard_items",
+      "guide": "在 save_game 上面新写辅助函数 discard_items。参数 p 指向要释放的第一个数据结点。只要 p 有效，就先把下一个地址记在 next 里。",
+      "example": "拆掉一段绳结之前，我先用手抓住下一段。这样手里的旧结散了，也找得到余下的结。",
+      "question": "释放一个结点前，先保存什么？",
+      "choices": [
+        "后继地址",
+        "物品数量"
+      ],
+      "correct": 0,
+      "why": "下一步还要顺着链释放其他结点，手里得先留住下一格的地址。",
+      "code": "static void discard_items(BagNode *p) {\n    while (p) {\n        BagNode *next = p->next;",
+      "notes": [
+        "在 save_game 前面另起一行写这个辅助函数。p 要指向第一件物品，跳过头结点。",
+        "p 还指着物品时才进入循环，空链表会直接跳过。",
+        "释放当前结点前先记住下一格的地址。"
+      ]
+    },
+    {
+      "title": "释放后接着向前走",
+      "fn": "discard_items",
+      "guide": "用 free 释放 p 指向的数据结点，然后让 p 改指刚才留下的 next。两个右花括号结束循环和辅助函数。",
+      "example": "行囊里有木剑和药。先记住药的地址，再释放木剑。最后移到空指针，循环自然停下。",
+      "question": "存档自带的头结点也要 free 吗？",
+      "choices": [
+        "不用",
+        "需要"
+      ],
+      "correct": 0,
+      "why": "头结点内嵌在结构体里，辅助函数只处理单独申请的数据结点。",
+      "code": "        free(p);\n        p = next;\n    }\n}",
+      "notes": [
+        "释放 p 指向的物品结点。别再读取它的 next。",
+        "使用刚才保存的地址继续向后走。",
+        "这个右花括号结束 while。",
+        "这个右花括号结束 discard_items，下面再写 save_game。"
+      ]
+    },
+    {
+      "title": "先确认要存到哪里",
+      "fn": "save_game",
+      "guide": "回到已有的 save_game。slot 是存档位置，current 是当前进度。任一地址为空就返回 0。",
+      "example": "即使知道当前体力是多少，没有存档位置也没法把这次冒险记下来。",
+      "question": "slot 为空，能读 slot->used 吗？",
+      "choices": [
+        "能",
+        "不能"
+      ],
+      "correct": 1,
+      "why": "访问结构体成员之前，先确认结构体确实存在。",
+      "code": "int save_game(SaveSlot *slot, const GameState *current) {\n    if (!slot || !current) return 0;",
+      "notes": [
+        "在右侧找到已有的 save_game 函数头，保留它和外层花括号。接下来用自己的实现替换函数里的占位代码。",
+        "缺少存档位置或当前状态时，返回 0，原存档不动。"
+      ]
+    },
+    {
+      "title": "为行囊另起一条链",
+      "fn": "save_game",
+      "guide": "把 *current 复制到局部变量 copy，普通字段都有了副本。再清空 copy.bag.next，让尾指针从副本自己的头结点出发。",
+      "example": "我存档时有两瓶药。假如只复制指针，喝掉一瓶，存档里的药也会跟着少。另起一条链就能分开。",
+      "question": "刚执行结构体赋值，两个 bag.next 会指向哪里？",
+      "choices": [
+        "同一个位置",
+        "各自的新结点"
+      ],
+      "correct": 0,
+      "why": "结构体赋值复制了地址的值，并没有复制地址所指向的整条链。",
+      "code": "    GameState copy = *current;\n    copy.bag.next = NULL;\n    BagNode *tail = &copy.bag;",
+      "notes": [
+        "星号取出当前状态的值，复制到局部变量 copy。此时行囊指针还指向原链表。",
+        "断开副本中的链接，让新行囊从空链表开始，原行囊不会改变。",
+        "用 & 取出副本头结点的地址。它是第一件物品接入前的尾巴。"
+      ]
+    },
+    {
+      "title": "给每件物品新建结点",
+      "fn": "save_game",
+      "guide": "从原行囊的第一个数据结点开始。p 非空就申请一个同样大小的结点，每轮沿原链前进。const 表示通过 p 只读原物品。",
+      "example": "原档有木剑、药和戒指。我按原来的顺序逐一取出，在副本中为它们各留一个新位置。",
+      "question": "三件物品需要申请几个数据结点？",
+      "choices": [
+        "3 个",
+        "1 个"
+      ],
+      "correct": 0,
+      "why": "每件物品都需要独立的存储空间，头结点已经在副本里了。",
+      "code": "    for (const BagNode *p = current->bag.next; p; p = p->next) {\n        BagNode *node = malloc(sizeof *node);",
+      "notes": [
+        "从原行囊的第一件物品开始，沿 next 逐个读取。const 提醒我们不要改动原物品。",
+        "为正在读取的这件物品申请一个独立结点，存下它的地址。"
+      ]
+    },
+    {
+      "title": "中途失败也要保住旧档",
+      "fn": "save_game",
+      "guide": "malloc 返回空指针时，从 copy.bag.next 开始清理刚建好的那部分，返回 0。此时还没有改动存档槽。",
+      "example": "复制到第二件物品时没了空间，我收回刚做好的第一件副本。行囊和上一次存档都能照常打开。",
+      "question": "中途失败时清理哪一条链？",
+      "choices": [
+        "原存档的链",
+        "本次新建的链"
+      ],
+      "correct": 1,
+      "why": "旧档仍然有用，只有临时副本需要撤销。",
+      "code": "        if (!node) {\n            discard_items(copy.bag.next);\n            return 0;\n        }",
+      "notes": [
+        "申请不到内存时进入这个分支。",
+        "只释放本次已经复制的物品。不要释放旧存档或当前行囊。",
+        "向调用者报告失败。此时还没有修改 slot。",
+        "结束失败分支。能继续往下写，说明新结点申请成功。"
+      ]
+    },
+    {
+      "title": "把新物品接到副本尾部",
+      "fn": "save_game",
+      "guide": "把原物品的编号和数量写到 *node，后继先设为 NULL。tail->next 接上它，再移动 tail，合上循环。",
+      "example": "我依次接上木剑和药。每接好一件，就把手指移到新的末尾，下一件就不会盖掉上一件。",
+      "question": "复制时可以把 p->next 也直接接过去吗？",
+      "choices": [
+        "可以",
+        "不可以"
+      ],
+      "correct": 1,
+      "why": "直接接过去会让副本指回原链，两个进度就无法独立。",
+      "code": "        *node = (BagNode){ p->itemId, p->quantity, NULL };\n        tail->next = node;\n        tail = node;\n    }",
+      "notes": [
+        "把物品编号和数量抄到新结点，先让它的 next 为空。",
+        "把新结点接到副本的尾部。",
+        "尾指针跟上来，下一件物品才能接到它的后面。",
+        "结束 for。到这里，整个行囊都已经复制好了。"
+      ]
+    },
+    {
+      "title": "完整复制后再替换旧档",
+      "fn": "save_game",
+      "guide": "走出循环说明新链已建好。只有 slot->used 为真时才清理原来存档里的物品，从旧头结点的 next 开始。",
+      "example": "新存档已经抄完，这才可以收起旧的一份。若这个槽以前是空的，就省掉这步。",
+      "question": "何时可以释放旧存档里的物品？",
+      "choices": [
+        "刚开始存档时",
+        "新链全部建好后"
+      ],
+      "correct": 1,
+      "why": "等待新链全部成功，才有能力在失败时保住旧档。",
+      "code": "    if (slot->used) discard_items(slot->state.bag.next);"
+    },
+    {
+      "title": "交付完整的进度",
+      "fn": "save_game",
+      "guide": "把 copy 赋给 slot->state，再把 used 置为 1，返回 1。此后新分配的结点交给存档管理，不能在这里释放。",
+      "example": "存档后用一瓶药，再读回来。原有两瓶就该仍是两瓶，这样才能证明两份行囊彼此独立。",
+      "question": "保存成功后，能立即清理 copy.bag.next 吗？",
+      "choices": [
+        "不能",
+        "可以"
+      ],
+      "correct": 0,
+      "why": "存档已经持有这条新链的地址，立即清理会留下悬空指针。",
+      "code": "    slot->state = copy;\n    slot->used = 1;\n    return 1;\n}",
+      "notes": [
+        "把准备好的独立副本交给存档槽。",
+        "把 used 设为 1，表示这里已经有存档。",
+        "返回 1，告诉游戏这次保存成功。",
+        "这里是 save_game 的结束位置。模板已有这个右花括号，确认它只出现一次。"
+      ]
+    }
+  ],
+  "11": [
+    {
+      "title": "先核对这次嘱托",
+      "fn": "update_tasks",
+      "guide": "在 update_tasks 里，s 指向行记，done 是刚完成的编号，next 按办理顺序放新任务，n 是数量。先判空和范围，有新任务时才要求 next 有效。",
+      "example": "若师伯母只想问我还有什么没做，就没有新清单。n 为 0 时，即便 next 为空也能继续。",
+      "question": "n 为 0 时，next 可以是 NULL 吗？",
+      "choices": [
+        "可以",
+        "不可以"
+      ],
+      "correct": 0,
+      "why": "没有新任务时不读取数组，允许传空指针。行记 s 本身仍然必须存在。",
+      "code": "int update_tasks(TaskStack *s, int done, const int next[], int n) {\n    if (!s || n < 0 || n > TASK_CAP || (n && !next)) return -1;",
+      "notes": [
+        "在右侧找到已有的 update_tasks 函数头，保留它和外层花括号。接下来用自己的实现替换函数里的占位代码。",
+        "从左到右检查栈指针、任务数量和数组。当 n 大于 0 时，next 必须有效。"
+      ]
+    },
+    {
+      "title": "看清最上面是哪件事",
+      "fn": "update_tasks",
+      "guide": "size 是已用的格数，从 0 开始编号，最上面的下标就是 size−1。done 非零才检查。先确认栈非空，再比对最上面的编号。",
+      "example": "行记从下到上是 1、4、5。size 等于 3，栈顶在第 2 格。师伯母说清了药方，才能完成编号 5。",
+      "question": "从下到上是 [1, 4, 5]，现在能先完成 4 吗？",
+      "choices": [
+        "不能",
+        "能"
+      ],
+      "correct": 0,
+      "why": "只有栈顶 5 能先完成。编号不匹配时返回 −1，整份行记保持原样。",
+      "code": "    if (done && (!s->size || s->data[s->size - 1] != done)) return -1;"
+    },
+    {
+      "title": "先算算还剩多少位置",
+      "fn": "update_tasks",
+      "guide": "done != 0 在 C 里得到 0 或 1。先用 keep 记住完成后还剩几项，再算加上 n 是否超过容量。暂时保留原来的 size。",
+      "example": "栈里有三件事，完成一件后接两件。先在纸上算 3 − 1 + 2，更新后会有四件。",
+      "question": "栈已满，先完成一项再接一项，容量够吗？",
+      "choices": [
+        "不够",
+        "刚好够"
+      ],
+      "correct": 1,
+      "why": "先算出保留的数量，完成一件能腾出一个位置。",
+      "code": "    int keep = s->size - (done != 0);\n    if (keep + n > TASK_CAP) return -1;",
+      "notes": [
+        "圆括号里的比较成立时值为 1，否则为 0。先算出办完旧事后要保留的个数。",
+        "若保留的和新增的合起来超过容量，立刻返回 −1。原栈还没动。"
+      ]
+    },
+    {
+      "title": "把原有编号逐个做记号",
+      "fn": "update_tasks",
+      "guide": "seen 是标记表，先把每一格清零。编号最大为 64，因此数组需要 65 格。遍历原来的任务，把出现过的编号标成 1。",
+      "example": "我把原来的 1、4、5 都圈了起来。即使这次要完成 5，也不能在同一批任务里再领一次 5。",
+      "question": "标记时要包括刚要完成的编号吗？",
+      "choices": [
+        "要",
+        "不要"
+      ],
+      "correct": 0,
+      "why": "新编号不能和交接前的任何一项重复，检查时要看原栈。",
+      "code": "    unsigned char seen[TASK_MAX_ID + 1] = {0};\n    for (int i = 0; i < s->size; ++i) seen[s->data[i]] = 1;",
+      "notes": [
+        "给每个可能的编号留一格。加 1 是为了能直接用最大编号作下标。初始化时所有格子都是 0。",
+        "把原栈里的每个编号标成 1，包括刚刚完成的那个，防止同一批重复接取。"
+      ]
+    },
+    {
+      "title": "逐个检查新任务",
+      "fn": "update_tasks",
+      "guide": "用 i 依次取出 next[i]，把编号放进 id。先确认在 1 到 64 之间，再用它访问 seen。发现非法或重复立即返回 −1。",
+      "example": "假设第二个编号误写成了 90，标记表只开到 64。咱们得先拦下它，再考虑查表。",
+      "question": "能先读 seen[90] 再判断编号是否合法吗？",
+      "choices": [
+        "不能",
+        "能"
+      ],
+      "correct": 0,
+      "why": "先检查编号范围。双竖线左边成立时，后面的查表就不会执行。",
+      "code": "    for (int i = 0; i < n; ++i) {\n        int id = next[i];\n        if (id < 1 || id > TASK_MAX_ID || seen[id]) return -1;",
+      "notes": [
+        "按次序检查新任务。这里仍然只做检查，先不压栈。",
+        "把第 i 个新编号记作 id，便于接下来核对。",
+        "先检查范围再访问 seen。编号无效、原来已有或本批重复都返回 −1。"
+      ]
+    },
+    {
+      "title": "同一批也不能重领",
+      "fn": "update_tasks",
+      "guide": "某个新编号通过检查就立刻标记它，再检查下一项。到循环结束为止，我们只修改了局部数组。",
+      "example": "清单写成了 7、7。第一个 7 已经做了记号，第二个就会被拦下，旧行记仍是 1、4、5。",
+      "question": "新清单最后一项重复，第一项可以留下吗？",
+      "choices": [
+        "整批撤销",
+        "留下第一项"
+      ],
+      "correct": 0,
+      "why": "交接必须整批成功，任何一项不合法都要保留原先的任务栈。",
+      "code": "        seen[id] = 1;\n    }",
+      "notes": [
+        "给刚刚通过检查的编号做记号，下一轮就能发现同批重复。",
+        "结束检查循环。从这里开始才可以修改原栈。"
+      ]
+    },
+    {
+      "title": "现在才移走已完成的任务",
+      "fn": "update_tasks",
+      "guide": "所有检查都通过后，把 keep 写回 s->size。缩小一格就表示移走原来的栈顶，无须移动剩下的任务。",
+      "example": "刚才最上面是 5，原有三项。把 size 改成 2，行记里就只剩下 1 和 4。",
+      "question": "完成 5 之后，旧的 1 和 4 要重新排列吗？",
+      "choices": [
+        "不用",
+        "需要"
+      ],
+      "correct": 0,
+      "why": "原有任务的相对次序保持不变，改有效数量就可以了。",
+      "code": "    s->size = keep;"
+    },
+    {
+      "title": "把先做的事放在最上面",
+      "fn": "update_tasks",
+      "guide": "从 i 等于 n 开始倒着读 next[i−1]。size 指向第一个空位。size++ 先用这个位置写入，再把数量加一。",
+      "example": "师伯母嘱咐先打听下落 7，再炼药 6。先把 6 放上去，再把 7 放在它上面，行记变成 1、4、6、7。",
+      "question": "新清单 [7, 6] 中，谁应该先入栈？",
+      "choices": [
+        "6",
+        "7"
+      ],
+      "correct": 0,
+      "why": "先放进去的在下方。要先办 7，就把 7 最后放上去。",
+      "code": "    for (int i = n; i > 0; --i) s->data[s->size++] = next[i - 1];"
+    },
+    {
+      "title": "交回眼下的目标",
+      "fn": "update_tasks",
+      "guide": "问号前判断 size 是否非零。有任务就取下标 size−1 的编号，空栈则交回 0。不要把失败值 −1 和成功清空混在一起。",
+      "example": "我翻开行记，最上面是去拓拔部落，返回 7。若连最后一件事也做完了，就返回 0。",
+      "question": "成功完成最后一个任务且没有新增，返回几？",
+      "choices": [
+        "−1",
+        "0"
+      ],
+      "correct": 1,
+      "why": "0 表示成功且没有待办。−1 表示没有完成这次交接。",
+      "code": "    return s->size ? s->data[s->size - 1] : 0;\n}",
+      "notes": [
+        "问号前检查栈是否非空。有任务就交回栈顶编号，否则返回 0。",
+        "这里是 update_tasks 的结束位置。模板已有这个右花括号，确认它只出现一次。"
+      ]
+    }
+  ],
+  "12": [
+    {
+      "title": "认清三串字符",
+      "fn": "get_hint",
+      "guide": "在已有的 get_hint 里写。secret 是谜底，guess 是猜测，result 是用来写答案的地方。const 提醒我们前两串只能读。 模板已有函数头和外层花括号。用后面的步骤替换里面的占位代码。",
+      "example": "公山梦想的是 1123，我猜了 0111。用字符串，最前面的 0 就能留在原位。",
+      "question": "把 0111 转成整数再数位数，开头的 0 还在吗？",
+      "choices": [
+        "不在了",
+        "还在"
+      ],
+      "correct": 0,
+      "why": "整数 111 不记录前导零，要从原字符串逐位读取。",
+      "code": "void get_hint(const char *secret, const char *guess, char result[]) {"
+    },
+    {
+      "title": "给十个数字留位置",
+      "fn": "get_hint",
+      "guide": "int left[10] 定义十个整数，下标从 0 到 9。用 {0} 初始化时第一格为 0，其余格也会补零。每格存这个数字还能配对几次。",
+      "example": "我给每个数字留一个格子。谜底里若有两个没配上的 3，就在 left[3] 里记下 2。",
+      "question": "数字 9 应该记在哪一格？",
+      "choices": [
+        "left[9]",
+        "left[10]"
+      ],
+      "correct": 0,
+      "why": "十个格子从 0 开始编号，最大有效下标是 9。",
+      "code": "    int left[10] = {0};"
+    },
+    {
+      "title": "把阳数和阴数清零",
+      "fn": "get_hint",
+      "guide": "yang 记录数字和位置都猜对的次数，yin 记录数字相同但位置不同的次数。两者都是整数，每次调用从零开始。",
+      "example": "上轮我猜中两阳，这次公山梦重新计分。上一轮的两阳只留在猜数记录里。",
+      "question": "上一轮有两阳，新一轮的 yang 从多少开始？",
+      "choices": [
+        "0",
+        "2"
+      ],
+      "correct": 0,
+      "why": "每一次判定都是独立的，不能带入上一轮结果。",
+      "code": "    int yang = 0, yin = 0;"
+    },
+    {
+      "title": "从第一位一直读到结尾",
+      "fn": "get_hint",
+      "guide": "i 从 0 开始，secret[i] 取当前字符。字符串最后有一个值为零的空字符，读到它就停。字符 '0' 自己并不是结束符。",
+      "example": "我报的第一位是 0。读到字符 '0' 还要继续，走到整串末尾才停。测试里的数字串也可能有一千位。",
+      "question": "循环次数能直接写成 4 吗？",
+      "choices": [
+        "能",
+        "不能"
+      ],
+      "correct": 1,
+      "why": "游戏猜四位，接口还要处理其他长度。用字符串的结束标志控制循环。",
+      "code": "    for (int i = 0; secret[i]; ++i) {"
+    },
+    {
+      "title": "同一列先计阳",
+      "fn": "get_hint",
+      "guide": "两个等号比较字符是否一样。若同一位置上的字符相同，就用 ++yang 把阳数增加一。这一对之后不能再计阴。",
+      "example": "把 1123 和 0111 上下对齐。只有第二列都是 1，先圈掉这一列，记下一阳。",
+      "question": "谜底 1123，猜 0111，有几阳？",
+      "choices": [
+        "1 阳",
+        "2 阳"
+      ],
+      "correct": 0,
+      "why": "只有同一列里的数字相同才计阳，猜测中另外两个 1 的位置都不对。",
+      "code": "        if (secret[i] == guess[i]) ++yang;"
+    },
+    {
+      "title": "把剩下的谜底数字记下来",
+      "fn": "get_hint",
+      "guide": "else 表示这一列没有计阳。secret[i] 减去字符 '0'，把数字字符变成下标。++left[下标] 把那一格的数量加一。",
+      "example": "去掉第二列后，谜底里还剩 1、2、3。每个数字留一份，left[1]、left[2]、left[3] 都变成 1。",
+      "question": "当 secret[i] 是字符 '3'，减去 '0' 得到什么？",
+      "choices": [
+        "整数 3",
+        "字符 '3'"
+      ],
+      "correct": 0,
+      "why": "数字字符的编码连续，相减得到从 0 开始的距离，正好是数组下标。",
+      "code": "        else ++left[secret[i] - '0'];\n    }",
+      "notes": [
+        "只在位置不同的情况下记账。字符减去字符 '0' 得到数字下标，把谜底里这枚数字的余量加 1。",
+        "第一轮结束，现在所有同位的数字都已经优先算作阳了。"
+      ]
+    },
+    {
+      "title": "第二遍跳过已配成的阳",
+      "fn": "get_hint",
+      "guide": "这次遍历 guess。遇到刚才同一列已经相同的位置，就用 continue 直接进入下一轮，避免同一位用两次。",
+      "example": "再看 0111。第二位的 1 已经配好了，咱们只替第一、三、四位寻找伙伴。",
+      "question": "刚才计了阳的那个 1，还能再计一次阴吗？",
+      "choices": [
+        "不能",
+        "能"
+      ],
+      "correct": 0,
+      "why": "一位数字只能配对一次，跳过它就不会把两种分数算重。",
+      "code": "    for (int i = 0; guess[i]; ++i) {\n        if (secret[i] == guess[i]) continue;",
+      "notes": [
+        "第二轮扫描猜测串，直到遇到结尾的空字符。",
+        "如果这一位已经算过阳，就用 continue 跳到下一位。"
+      ]
+    },
+    {
+      "title": "查看这个数还能配几次",
+      "fn": "get_hint",
+      "guide": "把 guess[i] 变成整数 digit，查看 left[digit] 是否大于零。只有还有余量时才能配成一阴。",
+      "example": "我猜的第一位是 0，可是谜底剩下的三格里没有 0。继续往后走，第三位的 1 正好还有一个能配。",
+      "question": "left[1] 为 0 时，再猜到错位的 1 能加阴吗？",
+      "choices": [
+        "能",
+        "不能"
+      ],
+      "correct": 1,
+      "why": "数量为 0 表示这个数字已经没有剩余的配对机会。",
+      "code": "        int digit = guess[i] - '0';\n        if (left[digit] > 0) {",
+      "notes": [
+        "把猜测中的数字字符转成 0 到 9 的整数。",
+        "检查谜底中这种数字是否还有剩余，有才可以配成阴。"
+      ]
+    },
+    {
+      "title": "配到一对就划掉一份",
+      "fn": "get_hint",
+      "guide": "--left[digit] 让可用次数减一，++yin 让阴数加一。两个右花括号分别结束判断和第二遍循环。",
+      "example": "剩下两个猜测中的 1，只找到一个谜底的 1。第三位配上以后，第四位就不能再借同一个 1 了。",
+      "question": "谜底 1123，猜 0111，最终有几阴？",
+      "choices": [
+        "1 阴",
+        "2 阴"
+      ],
+      "correct": 0,
+      "why": "拿走计阳的那一对后，谜底只剩一个 1，最多再配一对。",
+      "code": "            --left[digit];\n            ++yin;\n        }\n    }",
+      "notes": [
+        "先扣掉一次剩余次数，下一位就不能重复利用这一枚。",
+        "配对成功，阴的个数加 1。",
+        "合上 if，没剩余的数字会跳过刚才两行。",
+        "合上第二个 for。两次扫描都完成了。"
+      ]
+    },
+    {
+      "title": "把结果写给公山梦",
+      "fn": "get_hint",
+      "guide": "snprintf 将内容写入 result。HINT_CAP 给出容量，两个 %d 依次放入阳数和阴数，A 和 B 原样保留。删除模板中清空 result 的占位语句。",
+      "example": "我猜中一阳一阴，就交出 1A1B。四位全对也要写上零阴，这样公山梦才能读出结果。",
+      "question": "四位全对时写什么？",
+      "choices": [
+        "4A0B",
+        "4A"
+      ],
+      "correct": 0,
+      "why": "两项都要写出来，即使其中一项是零。函数把答案放进 result，不向终端打印。",
+      "code": "    snprintf(result, HINT_CAP, \"%dA%dB\", yang, yin);\n}",
+      "notes": [
+        "用 %d 分别填入阳数和阴数，把带 A、B 的字符串写到 result。HINT_CAP 限制最多写入的字节数。",
+        "这里是 get_hint 的结束位置。模板已有这个右花括号，确认它只出现一次。"
+      ]
+    }
+  ],
+  "13": [
+    {
+      "title": "分清坐标和编号",
+      "fn": "draw_order",
+      "guide": "找到 sort.c 中的 draw_order。函数头已有，保留它。用后面几步替换花括号内的占位语句。y 只读，order 用来交答案。",
+      "example": "靖仇、小雪、张烈依次是 0、1、2。小雪站在 380，若先画她，第一格就写 1。",
+      "question": "小雪先画，order[0] 写什么？",
+      "choices": [
+        "380",
+        "1"
+      ],
+      "correct": 1,
+      "why": "游戏需要用编号找到人物。坐标相同的两人仍有不同编号。",
+      "code": "int draw_order(const int y[], int n, int order[]) {",
+      "notes": [
+        "const 只保护 y 中的坐标。order 是游戏留给你的输出区。"
+      ]
+    },
+    {
+      "title": "一次请一人入列",
+      "fn": "draw_order",
+      "guide": "从编号 0 开始。每轮把编号 i 插到前面已排好的队伍里。第一次循环之前，连 order[0] 都还没有值。",
+      "example": "n 为 3 时，三轮分别处理 0、1、2。",
+      "question": "n 为 0 时会进入循环吗？",
+      "choices": [
+        "不会",
+        "会进入一次"
+      ],
+      "correct": 0,
+      "why": "循环先检查 i < n。初始 0 < 0 为假，空画面也安全。",
+      "code": "    for (int i = 0; i < n; ++i) {",
+      "notes": [
+        "i 既是新人物的编号，也是已排好的人数。"
+      ]
+    },
+    {
+      "title": "从最右边留出一个空位",
+      "fn": "draw_order",
+      "guide": "i 不能跟着移动。再用 j 指向空位，最初它紧挨着排好的部分。",
+      "example": "已经排好 [1,0]，现在插入 2，空位在第 2 格。",
+      "question": "此时可以读取 order[2] 作比较吗？",
+      "choices": [
+        "可以",
+        "还不能"
+      ],
+      "correct": 1,
+      "why": "第 2 格尚未填过。新来的编号保存在 i 里。",
+      "code": "        int j = i;",
+      "notes": [
+        "每轮都把 j 放回已排序部分的右端。"
+      ]
+    },
+    {
+      "title": "向左看一个人",
+      "fn": "draw_order",
+      "guide": "先确认 j 大于 0，再取出左邻的编号 order[j-1]，用它去 y 里查坐标。左邻更靠下，才需要让位。",
+      "example": "若 order[0] 是 1，左邻的高度就是 y[1]。相等时新来的人留在后面。",
+      "question": "比较时应该使用哪个符号？",
+      "choices": [
+        ">",
+        ">="
+      ],
+      "correct": 0,
+      "why": "用 >= 会把同高的旧人物也往右挪，破坏稳定性。&& 会先判断左边，防止访问负下标。",
+      "code": "        while (j > 0 && y[order[j - 1]] > y[i]) {",
+      "notes": [
+        "从内向外读。先找左边的编号，再查脚底位置，最后与新人物比较。"
+      ]
+    },
+    {
+      "title": "让位后继续比较",
+      "fn": "draw_order",
+      "guide": "把左邻的编号复制到空位，空位随之向左移一格。不断重复，直到前面没有人，或者左邻不比新人靠下。",
+      "example": "把小雪插到靖仇之前。先把 0 复制到第 1 格，空位退到第 0 格。",
+      "question": "循环里移动什么？",
+      "choices": [
+        "人物坐标",
+        "人物编号"
+      ],
+      "correct": 1,
+      "why": "坐标由游戏维护，排序只改绘制清单。每轮必须让 j 变小。",
+      "code": "            order[j] = order[j - 1];\n            --j;\n        }",
+      "notes": [
+        "左邻右移一格。先复制，后改变 j。",
+        "现在空位在左邻原先的位置。",
+        "这只结束 while。还要把新人物放进空位。"
+      ]
+    },
+    {
+      "title": "把新编号放进空位",
+      "fn": "draw_order",
+      "guide": "退出内层循环就找到了位置。哪怕从未右移过，也要把编号 i 填进去。",
+      "example": "第一轮 i 为 0，内层循环直接跳过，仍要写 order[0] = 0。",
+      "question": "空位里应该填谁？",
+      "choices": [
+        "i",
+        "y[i]"
+      ],
+      "correct": 0,
+      "why": "填入的是原下标。完成这一步后，前 i+1 格已经排好。",
+      "code": "        order[j] = i;\n    }",
+      "notes": [
+        "新人物入列，不能写成 order[i] = j。",
+        "结束这一轮插入，外层循环自动执行 ++i。"
+      ]
+    },
+    {
+      "title": "交回绘制清单",
+      "fn": "draw_order",
+      "guide": "所有编号都写完后，返回本次处理的人数。运行测试，再回枫林走动。按 K 打开遮挡演示，可以查看实时次序。",
+      "example": "[420,380,460,380] 会得到 [1,3,0,2]。两个 380 依然按 1、3 的顺序出现。",
+      "question": "四个人里有两人同高，返回多少？",
+      "choices": [
+        "3",
+        "4"
+      ],
+      "correct": 1,
+      "why": "同高不会合并人物。返回值是写入的编号总数。",
+      "code": "    return n;\n}",
+      "notes": [
+        "写在外层循环之后，空画面返回 0。",
+        "这是模板已有的函数右花括号，别多写一个。"
+      ]
+    }
+  ],
+  "14": [
+    {
+      "title": "读懂两条链",
+      "fn": "merge_cues",
+      "guide": "在 linked_list.c 找到 merge_cues。保留已有的函数头和最外层花括号。pool 里每格都是一个 Cue，括号内的时间只决定出手先后。",
+      "example": "动作从 2 开始。若 pool[2].next 为 0，就去第 0 格继续。",
+      "question": "哪个值表示链已结束？",
+      "choices": [
+        "0",
+        "-1"
+      ],
+      "correct": 1,
+      "why": "0 也是合法下标。只有 -1 才表示没有下一个结点。",
+      "code": "int merge_cues(Cue pool[], int action, int sound) {",
+      "notes": [
+        "action 和 sound 是两个整数下标。用 pool[action].tick 读当前动作的时刻。"
+      ]
+    },
+    {
+      "title": "留好新头和新尾",
+      "fn": "merge_cues",
+      "guide": "用 head 记住第一个结点，用 tail 记住最后接入的结点。起初还没有选过任何结点。",
+      "example": "如果先接入 2，此时头和尾都是 2。",
+      "question": "现在没有结点，tail 应该是多少？",
+      "choices": [
+        "-1",
+        "0"
+      ],
+      "correct": 0,
+      "why": "-1 表示新链为空。不要去读 pool[-1]。",
+      "code": "    int head = -1, tail = -1;",
+      "notes": [
+        "两个变量都要初始化，避免第一次用到未定义的值。"
+      ]
+    },
+    {
+      "title": "两边都有事件才比较",
+      "fn": "merge_cues",
+      "guide": "每条链内部已经排好，最早的事件一定在两个链头之一。一边空了就不需要再逐个比较。",
+      "example": "动作已空，音效还剩三声，它们的次序本来就是对的。",
+      "question": "比较循环的条件用什么？",
+      "choices": [
+        "||",
+        "&&"
+      ],
+      "correct": 1,
+      "why": "两边都非空才能同时读取它们的 tick。循环外会处理剩余部分。",
+      "code": "    while (action != -1 && sound != -1) {\n        int take;",
+      "notes": [
+        "检查两个下标都有效后再进入循环。",
+        "take 暂存这一轮选到的结点下标。"
+      ]
+    },
+    {
+      "title": "同一刻先出招",
+      "fn": "merge_cues",
+      "guide": "比较两个链头的毫秒数。动作更早或同刻时取动作。先把编号存好，再让动作链头沿 next 前进。",
+      "example": "第 2 格和第 1 格的时间都是 0。前者是动作，即使下标大也要先选。",
+      "question": "同为 0 毫秒，先接哪个？",
+      "choices": [
+        "动作",
+        "音效"
+      ],
+      "correct": 0,
+      "why": "<= 包含相等。下标和时间大小没有必然关系。",
+      "code": "        if (pool[action].tick <= pool[sound].tick) {\n            take = action;\n            action = pool[action].next;",
+      "notes": [
+        "两次点号都在取结点里的时间字段。",
+        "先保存旧链头的编号。",
+        "跳到下一个动作，不能用 ++action。"
+      ]
+    },
+    {
+      "title": "声音更早就先接声音",
+      "fn": "merge_cues",
+      "guide": "只有音效时间严格更早才走 else。这次只移动 sound，未选中的动作仍是下一轮候选。",
+      "example": "剑鸣在 930 毫秒，剑光在 1280 毫秒，先选剑鸣。",
+      "question": "这一步要让 action 也前进吗？",
+      "choices": [
+        "要",
+        "不要"
+      ],
+      "correct": 1,
+      "why": "两边一起前进会漏掉尚未播放的事件。",
+      "code": "        } else {\n            take = sound;\n            sound = pool[sound].next;\n        }",
+      "notes": [
+        "当左边时间大于右边时间时执行。",
+        "保存当前音效结点的原下标。",
+        "沿音效链前进一步。",
+        "两种情况现在都有了选中的 take。"
+      ]
+    },
+    {
+      "title": "把选中的结点接到尾部",
+      "fn": "merge_cues",
+      "guide": "第一项单独记作新头。后面的项都接到旧尾巴之后。最后移动尾巴，使它指向刚接好的这一项。",
+      "example": "先接动作 2，再接音效 1。把 pool[2].next 改成 1，然后让 tail 变成 1。",
+      "question": "如果先写 tail = take 再连边，会发生什么？",
+      "choices": [
+        "可能指向自己",
+        "自动排好"
+      ],
+      "correct": 0,
+      "why": "先更新 tail 会丢掉旧尾的位置，再把它的 next 写成自身就形成了环。",
+      "code": "        if (tail == -1) head = take;\n        else pool[tail].next = take;\n        tail = take;\n    }",
+      "notes": [
+        "新链还是空的，保存第一个结点。",
+        "已有旧尾时，改它的后继。",
+        "无论是不是第一项，都要更新尾下标。",
+        "现在至少有一条链已经空了。"
+      ]
+    },
+    {
+      "title": "接上另一整段",
+      "fn": "merge_cues",
+      "guide": "剩余部分本来就按时间排好。动作还有就选 action，否则选 sound。若两边都空，rest 也会是 -1。",
+      "example": "输入只有一条音效链时，while 一次也不进，直接交回这条链的头。",
+      "question": "一开始两条链都空，应返回什么？",
+      "choices": [
+        "0",
+        "-1"
+      ],
+      "correct": 1,
+      "why": "若 tail 仍是 -1，说明从未接过结点。直接返回剩余链头，不去访问无效下标。",
+      "code": "    int rest = action != -1 ? action : sound;\n    if (tail == -1) return rest;",
+      "notes": [
+        "问号前的条件成立就取 action，否则取冒号后的 sound。",
+        "先处理新链还是空的情况。"
+      ]
+    },
+    {
+      "title": "交回时间线",
+      "fn": "merge_cues",
+      "guide": "把最后一段接到旧尾后面，从 head 出发就能走完整条链。运行测试，再到司马尉官面前按回车合击。",
+      "example": "2 → 1 → 3 还剩动作 0。接上它，完整顺序为 2 → 1 → 3 → 0。",
+      "question": "合并完成后返回哪个值？",
+      "choices": [
+        "head",
+        "tail"
+      ],
+      "correct": 0,
+      "why": "游戏从新头沿 next 播放。返回尾巴会错过之前的所有动作。",
+      "code": "    pool[tail].next = rest;\n    return head;\n}",
+      "notes": [
+        "接上余下整段，不用复制或申请新结点。",
+        "返回新头下标。原有的最后一个结点保留 -1。",
+        "保留原函数最后的右花括号。"
+      ]
+    }
+  ],
+  "15": [
+    {
+      "fn": "hash",
+      "title": "从字节开始",
+      "guide": "把输入视为无符号字节序列。普通 char 在不同编译器中可能有不同的符号。",
+      "example": "字母 A 占一个字节，值是 65。神农鼎的 UTF-8 编码共九个字节。",
+      "question": "循环应该处理几次神农鼎的字节？",
+      "choices": [
+        "3 次",
+        "9 次"
+      ],
+      "correct": 1,
+      "why": "这里按 UTF-8 字节计算。",
+      "code": "unsigned hash(const char *key) {\n    unsigned h = 0;\n    const unsigned char *p = (const unsigned char *)key;",
+      "notes": [
+        "保留已有的函数签名。",
+        "从 0 开始。",
+        "p 指向原字符串的首字节。"
+      ]
+    },
+    {
+      "fn": "hash",
+      "title": "逐步取余",
+      "guide": "每次先乘 31，再加字节，然后对桶数取余。",
+      "example": "A 的桶号是 65 对 7 取余，得到 2。",
+      "question": "是否处理末尾的零字节？",
+      "choices": [
+        "处理",
+        "跳过"
+      ],
+      "correct": 1,
+      "why": "它只标记字符串结束。",
+      "code": "    while (*p) {\n        h = (31u * h + *p) % TABLE_SIZE;\n        ++p;\n    }\n    return h;\n}",
+      "notes": [
+        "非零才继续。",
+        "把中间结果限制在 0 到 6。",
+        "读下一个字节。",
+        "遍历结束。",
+        "返回入口下标。",
+        "替换掉模板的占位返回值。"
+      ]
+    },
+    {
+      "fn": "search",
+      "title": "先查桶再查词",
+      "guide": "桶号相同只能说明要查同一条链。要用 strcmp 比较字符串内容。",
+      "example": "船舶在桶头，神农鼎在第二个结点。",
+      "question": "查找神农鼎时从船舶的哪条边继续？",
+      "choices": [
+        "next",
+        "reports"
+      ],
+      "correct": 0,
+      "why": "next 才会到另一个关键词。",
+      "code": "const IntelNode *search(const HashTable *table, const char *key) {\n    const Keyword *k = table->buckets[hash(key)];\n    while (k) {\n        if (strcmp(k->key, key) == 0) return k->reports;\n        k = k->next;\n    }\n    return NULL;\n}",
+      "notes": [
+        "保留原签名，查询只读。",
+        "只进入指定的桶。",
+        "先判断指针有效。",
+        "相同就返回编号链头。",
+        "否则沿冲突链前进。",
+        "走到末尾。",
+        "没有匹配。",
+        "完成查询。"
+      ]
+    },
+    {
+      "fn": "insert",
+      "title": "分清词和编号",
+      "guide": "插入要找到可修改的关键词结点。search 返回的是只读编号链。",
+      "example": "先放入神农鼎 09，再放入船舶 06。",
+      "question": "同桶不同词算重复吗？",
+      "choices": [
+        "算",
+        "不算"
+      ],
+      "correct": 1,
+      "why": "不同的词要分别记录。",
+      "code": "int insert(HashTable *table, const char *key, int id) {\n    unsigned b = hash(key);\n    Keyword *k = table->buckets[b];\n    while (k && strcmp(k->key, key) != 0)\n        k = k->next;",
+      "notes": [
+        "保留已有函数头。",
+        "桶号只算一次。",
+        "从桶头开始。",
+        "遇到相同的词或空指针就停。",
+        "这时 k 指向原词或为空。"
+      ]
+    },
+    {
+      "fn": "insert",
+      "title": "新词接到桶头",
+      "guide": "未命中时准备好两种结点，等分配都成功再改表。",
+      "example": "新词船舶的 next 要指向神农鼎。",
+      "question": "若首个编号分配失败怎么办？",
+      "choices": [
+        "先把空词挂入表",
+        "释放新词并返回 −1"
+      ],
+      "correct": 1,
+      "why": "表中不能留下没有编号的空词。",
+      "code": "    if (!k) {\n        k = new_keyword(key);\n        if (!k) return -1;\n        k->reports = new_report(id);\n        if (!k->reports) {\n            free(k);\n            return -1;\n        }\n        k->next = table->buckets[b];\n        table->buckets[b] = k;\n        return 1;\n    }",
+      "notes": [
+        "未找到关键词。",
+        "辅助函数会复制文本。",
+        "先检查分配结果。",
+        "为它创建第一个编号。",
+        "分配失败时还没有改表。",
+        "归还新词。",
+        "报告失败。",
+        "失败分支结束。",
+        "先连原来的首结点。",
+        "再把新词设为入口。",
+        "新增成功。",
+        "下面处理已存在的词。"
+      ]
+    },
+    {
+      "fn": "insert",
+      "title": "检查每一个编号",
+      "guide": "保留最后一个编号的地址，尾结点也要检查。",
+      "example": "已有 09、02，再次收到 02。",
+      "question": "这次返回什么？",
+      "choices": [
+        "0",
+        "1"
+      ],
+      "correct": 0,
+      "why": "检查到链尾才能排除最后一个编号重复。",
+      "code": "    IntelNode *tail = k->reports;\n    while (tail) {\n        if (tail->id == id) return 0;\n        if (!tail->next) break;\n        tail = tail->next;\n    }",
+      "notes": [
+        "已有关键词至少有一个编号。",
+        "进入编号链。",
+        "同词同号就结束。",
+        "停在最后一个结点。",
+        "还有后继就继续。",
+        "现在可以追加。"
+      ]
+    },
+    {
+      "fn": "insert",
+      "title": "把新编号留在最后",
+      "guide": "编号顺序就是收报顺序。新结点准备好以后才接到原链末尾。",
+      "example": "先到 09，后到 02。",
+      "question": "返回的编号次序应当是？",
+      "choices": [
+        "02、09",
+        "09、02"
+      ],
+      "correct": 1,
+      "why": "按首次收到的顺序保留。",
+      "code": "    IntelNode *r = new_report(id);\n    if (!r) return -1;\n    tail->next = r;\n    return 1;\n}",
+      "notes": [
+        "新结点的 next 已经是 NULL。",
+        "失败时原链完整。",
+        "原尾指向新结点。",
+        "新增成功。",
+        "保存后运行练习。"
+      ]
+    }
+  ],
+  "16": [
+    {
+      "fn": "memo_append",
+      "title": "先准备索引结点",
+      "guide": "原表、人物索引必须同步更新。把可能失败的操作放在写入之前。",
+      "example": "已经有三句时，新句子将使用下标 3。",
+      "question": "分配失败时要增加 size 吗？",
+      "choices": [
+        "增加",
+        "保持原值"
+      ],
+      "correct": 1,
+      "why": "还没有可以接入人物链的结点。",
+      "code": "int memo_append(Memo *book, Dialogue line) {\n    int who = line.speaker;\n    if (book->size >= MEMO_CAP || who < 0 || who >= MEMO_ROLES)\n        return 0;\n    MemoNode *node = malloc(sizeof *node);\n    if (!node) return 0;",
+      "notes": [
+        "函数接收整条记录。",
+        "取出直接寻址的编号。",
+        "先判断满表和编号边界。",
+        "无效就退出，不修改原表。",
+        "只为索引结点分配空间。",
+        "失败时原表仍可用。"
+      ]
+    },
+    {
+      "fn": "memo_append",
+      "title": "原表尾插，索引头插",
+      "guide": "头插使本人的最新一句最先被访问。",
+      "example": "原头为 2，新句下标为 5。",
+      "question": "新链头的 next 应指向谁？",
+      "choices": [
+        "下标 2 的结点",
+        "下标 5 的结点"
+      ],
+      "correct": 0,
+      "why": "先连旧头，再换新头，否则可能丢链或成环。",
+      "code": "    node->id = book->size;\n    node->next = book->head[who];\n    book->lines[book->size++] = line;\n    book->head[who] = node;\n    return 1;\n}",
+      "notes": [
+        "使用增加前的长度作下标。",
+        "接上旧表头。",
+        "保存记录再增加长度，正文指针仍由游戏管理。",
+        "让新结点成为入口。",
+        "返回成功。",
+        "结束追加。"
+      ]
+    },
+    {
+      "fn": "memo_contains",
+      "title": "从每一个起点试配",
+      "guide": "可直接用 strstr(text, word) != NULL。这段示范手写 BF，按 UTF-8 字节精确匹配。",
+      "example": "在 aaab 中查 aab，起点 0 失败，起点 1 成功。",
+      "question": "失败后下一次尝试从哪里开始？",
+      "choices": [
+        "上次起点后一字节",
+        "跳过整个关键词"
+      ],
+      "correct": 0,
+      "why": "跳太远会漏掉重叠的前缀。",
+      "code": "int memo_contains(const char *text, const char *word) {\n    if (!*word) return 1;\n    for (int i = 0; text[i]; ++i) {\n        int j = 0;\n        while (word[j] && text[i+j] == word[j]) ++j;\n        if (!word[j]) return 1;\n    }\n    return 0;\n}",
+      "notes": [
+        "返回 0 或 1。",
+        "空关键词总是匹配。",
+        "依次尝试各个起点。",
+        "从关键词开头比较。",
+        "只有当前字节相等才继续。",
+        "整个词都匹配就返回。",
+        "失配后试下一起点。",
+        "所有起点都失败。",
+        "结束匹配。"
+      ]
+    },
+    {
+      "fn": "memo_find",
+      "title": "查全部人物",
+      "guide": "没有指定人物时，从最后一句向前扫描。先检查章节再进行文本匹配。",
+      "example": "size 为 5，有效下标是 0 到 4。",
+      "question": "空表时循环变量初值是多少？",
+      "choices": [
+        "0",
+        "−1"
+      ],
+      "correct": 1,
+      "why": "有符号下标为负时循环自然结束。",
+      "code": "int memo_find(const Memo *book, int speaker, int chapter, const char *word, int out[]) {\n    int count = 0;\n    if (speaker == -1) {\n        for (int i = book->size - 1; i >= 0; --i) {\n            Dialogue line = book->lines[i];\n            if (chapter && chapter != line.chapter) continue;\n            if (memo_contains(line.text, word)) out[count++] = i;\n        }",
+      "notes": [
+        "输出的是原表下标。",
+        "从零个命中开始。",
+        "−1 表示不限人物。",
+        "从新到旧。",
+        "取一条记录。",
+        "跳过其他章节。",
+        "只写入命中的下标。",
+        "继续向前。"
+      ]
+    },
+    {
+      "fn": "memo_find",
+      "title": "查一个人物",
+      "guide": "用编号直接找到链头，沿 next 取回原文。",
+      "example": "小雪的链是 4 → 2 → 0，只有 2 包含地图。",
+      "question": "out[0] 应写什么？",
+      "choices": [
+        "链上位置 1",
+        "原表下标 2"
+      ],
+      "correct": 1,
+      "why": "后面找上下文要用原始位置。",
+      "code": "    } else if (speaker >= 0 && speaker < MEMO_ROLES) {\n        for (const MemoNode *p = book->head[speaker]; p; p = p->next) {\n            Dialogue line = book->lines[p->id];\n            if (chapter && chapter != line.chapter) continue;\n            if (memo_contains(line.text, word)) out[count++] = p->id;\n        }\n    }\n    return count;\n}",
+      "notes": [
+        "检查人物编号。",
+        "从链头走到空指针。",
+        "借助结点编号读原表。",
+        "先筛章节。",
+        "匹配后追加原下标。",
+        "结束遍历。",
+        "两条路径汇合。",
+        "返回结果数。",
+        "结束查询。"
+      ]
+    },
+    {
+      "fn": "memo_context",
+      "title": "找前两句",
+      "guide": "沿原表向前找，边界、距离、章节和场景都要符合。",
+      "example": "下标 2 的上一句由别人说，但在同一场景。",
+      "question": "保留这个人的发言吗？",
+      "choices": [
+        "保留",
+        "跳过"
+      ],
+      "correct": 0,
+      "why": "上下文需要还原完整对话。",
+      "code": "void memo_context(const Memo *book, int id, int range[2]) {\n    const Dialogue *a = book->lines;\n    int lo = id, hi = id;\n    while (lo > 0 && id - lo < 2 &&\n           a[lo-1].chapter == a[id].chapter && a[lo-1].scene == a[id].scene)\n        --lo;",
+      "notes": [
+        "输入是原表下标。",
+        "为数组取一个简短别名。",
+        "区间先只含自己。",
+        "访问前先判断边界和距离。",
+        "章节与场景都要相同。",
+        "纳入上一句。"
+      ]
+    },
+    {
+      "fn": "memo_context",
+      "title": "找后两句",
+      "guide": "右边界是纳入的最后一句。",
+      "example": "总共五句，命中下标 4。",
+      "question": "右端点最大是多少？",
+      "choices": [
+        "5",
+        "4"
+      ],
+      "correct": 1,
+      "why": "长度比最大有效下标多一。",
+      "code": "    while (hi + 1 < book->size && hi - id < 2 &&\n           a[hi+1].chapter == a[id].chapter && a[hi+1].scene == a[id].scene)\n        ++hi;\n    range[0] = lo;\n    range[1] = hi;\n}",
+      "notes": [
+        "检查右侧是否还有记录。",
+        "不能跨场景或章节。",
+        "纳入下一句。",
+        "写入左端点。",
+        "写入右端点。",
+        "结束定位。"
+      ]
+    },
+    {
+      "fn": "memo_clear",
+      "title": "先保存后继",
+      "guide": "每个索引结点只由一条人物链拥有。",
+      "example": "清理 4 → 2 时，需要保留下标 2 的结点地址。",
+      "question": "什么时候可以读取 p 的 next？",
+      "choices": [
+        "释放之前",
+        "释放之后"
+      ],
+      "correct": 0,
+      "why": "结点一旦释放就不能再访问。",
+      "code": "void memo_clear(Memo *book) {\n    for (int who = 0; who < MEMO_ROLES; ++who) {\n        MemoNode *p = book->head[who];\n        while (p) {\n            MemoNode *next = p->next;\n            free(p);",
+      "notes": [
+        "清除所有人物链。",
+        "逐个检查表头。",
+        "从当前链头出发。",
+        "空链不执行。",
+        "提前保存后继。",
+        "只释放当前结点。"
+      ]
+    },
+    {
+      "fn": "memo_clear",
+      "title": "恢复为空表",
+      "guide": "清掉悬空表头并归零长度。原文仍属于游戏。",
+      "example": "玩家读取旧档后要用另一组对白重建索引。",
+      "question": "需要释放每句 text 吗？",
+      "choices": [
+        "需要",
+        "不需要"
+      ],
+      "correct": 1,
+      "why": "只释放自己申请的空间。",
+      "code": "            p = next;\n        }\n        book->head[who] = NULL;\n    }\n    book->size = 0;\n}",
+      "notes": [
+        "继续处理保存好的后继。",
+        "结束当前链的遍历。",
+        "清除旧地址。",
+        "继续下一位人物。",
+        "原表长度归零。",
+        "清理完成，可以再次调用。"
+      ]
+    }
+  ],
+  "17": [
+    {
+      "fn": "make_plan",
+      "title": "先看一份药方",
+      "guide": "每条记录写一种用料。找齐同一成品的所有记录，才能知道一炉要什么。",
+      "example": "一颗祛邪丹需要清心露一份、灵元散一份、仙灵草两株。",
+      "question": "药方里三条记录的成品相同，要满足几条？",
+      "choices": [
+        "任意一条",
+        "全部三条"
+      ],
+      "correct": 1,
+      "why": "少一味药，这一炉就不能开。三条记录在输入中可能隔得很远。",
+      "code": "",
+      "notes": []
+    },
+    {
+      "fn": "make_plan",
+      "title": "分清目标和药引",
+      "guide": "委托人想新炼一颗，行囊里本来有一颗也要留着。药引却可以先用现成的。",
+      "example": "有一颗祛邪丹和一份清心露，还要炼一颗祛邪丹。",
+      "question": "这一份清心露用来做什么？",
+      "choices": [
+        "直接作药引",
+        "留下它，再炼一份"
+      ],
+      "correct": 0,
+      "why": "题目只要求目标必须新炼。其余物品优先取自库存。",
+      "code": "",
+      "notes": []
+    },
+    {
+      "fn": "make_plan",
+      "title": "记住只取差额",
+      "guide": "一份清心露要两份百草液，现有一份。想一想，两张输出表分别该记多少。",
+      "example": "现成的一份记入 consume，新炼的一份记入 steps。",
+      "question": "还要准备几份百草液的原料？",
+      "choices": [
+        "两份",
+        "一份"
+      ],
+      "correct": 1,
+      "why": "只补缺少的那份。若已有两份，下面的甘草和青叶都省了。",
+      "code": "",
+      "notes": []
+    },
+    {
+      "fn": "make_plan",
+      "title": "别把一片青叶用两遍",
+      "guide": "两味药都用青叶。行囊只有一份，得把各处用掉的量一起核对。",
+      "example": "一炉雪莲要两片，一炉百草液也要两片，手中只有三片。",
+      "question": "缺口里应该写什么？",
+      "choices": [
+        "青叶一片",
+        "不用写，都够"
+      ],
+      "correct": 0,
+      "why": "共需四片，实有三片。还有别的缺口也要报全，不能开炉。",
+      "code": "",
+      "notes": []
+    },
+    {
+      "fn": "make_plan",
+      "title": "对照每一炉的先后",
+      "guide": "从行囊实际取用的物品出发，逐步检查每一炉开火前的材料。",
+      "example": "百草液和雪莲彼此独立，先炼哪一种都可以。清心露还差一份百草液。",
+      "question": "哪一炉必须先于清心露？",
+      "choices": [
+        "雪莲",
+        "百草液"
+      ],
+      "correct": 1,
+      "why": "不能先用一份还没炼成的药。每种新炼物品的数量合成一条步骤。",
+      "code": "",
+      "notes": []
+    },
+    {
+      "fn": "make_plan",
+      "title": "换个行囊再验一次",
+      "guide": "第一张方子可炼，第二张却缺料。如果交回的是同一份计划，留意上次的条数。",
+      "example": "第一回 steps 有五条，第二回缺两片青叶。",
+      "question": "第二回的 step_count 是多少？",
+      "choices": [
+        "0",
+        "5"
+      ],
+      "correct": 0,
+      "why": "缺料时只交缺口，消耗和步骤两张表都为空。每次调用互不影响。",
+      "code": "",
+      "notes": []
+    },
+    {
+      "fn": "max_batch",
+      "title": "把一次试算看成一次提问",
+      "guide": "先问某个数量能否炼成。多炼一颗只会需要同样多或更多的药材。",
+      "example": "上限是五颗。若三颗都不够，四颗、五颗还要再问吗？",
+      "question": "三颗不够，下一次试多少？",
+      "choices": [
+        "两颗",
+        "四颗"
+      ],
+      "correct": 0,
+      "why": "缩小仍有可能的范围。每次试算都拿原行囊。",
+      "code": "",
+      "notes": []
+    },
+    {
+      "fn": "max_batch",
+      "title": "两头也要试到",
+      "guide": "上限恰好够用和一颗都不够都很常见。",
+      "example": "若上限是 1，结果可能是 0 或 1。",
+      "question": "一颗也炼不了，数量是多少？",
+      "choices": [
+        "−1",
+        "0"
+      ],
+      "correct": 1,
+      "why": "0 是正常结果。−1 只用于参数错误。",
+      "code": "",
+      "notes": []
+    },
+    {
+      "fn": "auto_plan",
+      "title": "选做 · 一朵雪莲给谁",
+      "guide": "甲方和乙方都能配清心露。灵元散却只有一张方子。",
+      "example": "仅有一朵雪莲。甲方用了它，灵元散就会缺药。",
+      "question": "此时先做什么？",
+      "choices": [
+        "判定无解",
+        "撤回甲方再换乙方"
+      ],
+      "correct": 1,
+      "why": "放回雪莲和月露，也要撤销这次试方留下的步骤。",
+      "code": "",
+      "notes": []
+    },
+    {
+      "fn": "auto_plan",
+      "title": "选做 · 核对真正的开炉顺序",
+      "guide": "交给游戏的每一项都是药方下标。只保留最终采用的步骤。",
+      "example": "甲、乙、丙和成丹依次是下标 0、1、2、3。",
+      "question": "乙方和丙方先后炼成，最后一炉该写什么？",
+      "choices": [
+        "成丹方的下标 3",
+        "成丹的物品编号 1"
+      ],
+      "correct": 0,
+      "why": "下标能区分同一味药的不同配方。",
+      "code": "",
+      "notes": []
+    }
+  ],
+  "18": [
+    {
+      "fn": "road_reverse",
+      "title": "反转时留好下一步",
+      "guide": "手里有 2 → 1 → 0，目标是 0 → 1 → 2。先把 2 接到空链上。",
+      "example": "",
+      "question": "把 2 的 next 改为空之前，要保存什么？",
+      "choices": [
+        "事件 1 的地址",
+        "事件 2 的编号"
+      ],
+      "correct": 0,
+      "why": "存下原后继，才能继续处理余下的链。最后还要核对结点地址。",
+      "code": "",
+      "notes": []
+    },
+    {
+      "fn": "road_summary",
+      "title": "分清停留和重访",
+      "guide": "林径、林径、山腰、林径，记录共四条。",
+      "example": "",
+      "question": "林径一共去过几次？",
+      "choices": [
+        "三次",
+        "两次"
+      ],
+      "correct": 1,
+      "why": "和前一条地点不同，才算一次到访。初访顺序表只记一个林径。",
+      "code": "",
+      "notes": []
+    },
+    {
+      "fn": "road_summary",
+      "title": "把未知时间留给读者",
+      "guide": "旧档里最早的一段没有计时，后面又来了 8 秒。",
+      "example": "",
+      "question": "合计时间应填什么？",
+      "choices": [
+        "−1",
+        "8"
+      ],
+      "correct": 0,
+      "why": "即使后来有了计时，仍然不知道总共停留多久。",
+      "code": "",
+      "notes": []
+    },
+    {
+      "fn": "road_summary",
+      "title": "定位第一句和最后一句",
+      "guide": "人物 7 在记录 0 和 4 各说了一句话。",
+      "example": "",
+      "question": "能用 first[7] 等于零来判断还没发言吗？",
+      "choices": [
+        "可以",
+        "不可以"
+      ],
+      "correct": 1,
+      "why": "记录 0 也可能是有效的第一句。看看计数表中还有什么信息。",
+      "code": "",
+      "notes": []
+    },
+    {
+      "fn": "road_pick",
+      "title": "先给每章留一个位置",
+      "guide": "第一章十三句都比第四章唯一的一句权重高。",
+      "example": "",
+      "question": "第四章的那句能进片尾吗？",
+      "choices": [
+        "能",
+        "不能"
+      ],
+      "correct": 0,
+      "why": "先留出章节代表，再让余下所有对白争取剩余位置。",
+      "code": "",
+      "notes": []
+    },
+    {
+      "fn": "road_pick",
+      "title": "决定播放顺序",
+      "guide": "下标 8 的权重是 50，下标 3 的权重是 20。两句都入选。",
+      "example": "",
+      "question": "先播放哪句？",
+      "choices": [
+        "下标 8",
+        "下标 3"
+      ],
+      "correct": 1,
+      "why": "权重决定取舍。按原记录的编号递增才能还原行程。",
+      "code": "",
+      "notes": []
+    },
+    {
+      "fn": "road_study",
+      "title": "读懂本地练习记录",
+      "guide": "某题当前已通过，但只做了启动自检，运行次数是 0。",
+      "example": "",
+      "question": "这题计入首次即通过吗？",
+      "choices": [
+        "计入",
+        "不计入"
+      ],
+      "correct": 1,
+      "why": "只有 firstWin 等于 1 才有这条记录。测试状态和运行历史分开计算。",
+      "code": "",
+      "notes": []
+    },
+    {
+      "fn": "road_cut",
+      "title": "选做 · 在时间内剪片",
+      "guide": "同章三句分别占 12、9、9 秒，权重为 15、10、10。只能放 18 秒。",
+      "example": "",
+      "question": "最高能拿多少权重？",
+      "choices": [
+        "15",
+        "20"
+      ],
+      "correct": 1,
+      "why": "两句短的加起来更高。最多十二句，可以枚举子集，也可以做带章节集合的背包。",
+      "code": "",
+      "notes": []
+    }
+  ]
+}

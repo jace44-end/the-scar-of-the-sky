@@ -1,0 +1,29 @@
+# 游戏分卷按原始字节拼接并校验，Windows 检出时也不能转换换行。
+game/classroom.part* binary
+game/*.webp binary
+game/leixia/*.webp binary
+game/media/** binary
+game/practicum.js text eol=lf
+game/lot_draw.js text eol=lf
+game/moon_grotto.js text eol=lf
+game/save_slots.js text eol=lf
+game/inn_dream.js text eol=lf
+game/task_stack.js text eol=lf
+game/leixia.js text eol=lf
+game/leixia/*.png binary
+game/leixia/*.mp3 binary
+game/student-opening.mp4 binary
+game/editor.js text eol=lf
+game/editor.css text eol=lf
+# 保留随包工具链和 Windows 启动脚本的原始字节。
+runtime/gcc/** -text
+runtime/python/** -text
+*.bat -text
+先读我.txt -text whitespace=cr-at-eol
+Git操作指南-同步老师端代码的更新.txt -text whitespace=cr-at-eol
+runtime/组件来源.txt -text whitespace=cr-at-eol
+game/heishan.js text eol=lf
+game/tribe.js text eol=lf
+game/intel.js text eol=lf
+game/craft.js text eol=lf
+game/road.js text eol=lf

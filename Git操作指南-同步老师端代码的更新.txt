@@ -1,0 +1,97 @@
+﻿天之痕 · Git 操作指南
+同步老师的更新，保留自己的作业
+
+在 Windows 上安装 Git。以下命令在 Git Bash 或 VS Code 终端中逐行执行。
+如果已经克隆了自己的 Fork，进入项目目录，从第二节开始。
+
+一、第一次获取课程代码
+
+1. 登录 Gitee，打开老师的仓库，点击「Fork」，选择自己的账号。
+   https://gitee.com/cjpwanglei11/the-scar-of-the-sky-for-data-structure
+
+2. 在自己的仓库页面复制 HTTPS 克隆地址。打开准备存放项目的文件夹，
+   右键选择「Open Git Bash here」。把下面的“你的用户名”换成自己的 Gitee 用户名。
+
+   git clone https://gitee.com/你的用户名/the-scar-of-the-sky-for-data-structure.git
+   cd the-scar-of-the-sky-for-data-structure
+
+   如果 Fork 时改了仓库名，请使用实际地址和文件夹名。
+   下载 ZIP 的文件夹没有 Git 历史。已有作业请先备份，再克隆到新目录。
+
+二、连接老师的仓库（每个克隆目录只需配置一次）
+
+   git remote -v
+
+   origin 应指向你自己的 Gitee 仓库。如果它指向老师的仓库，先检查是否克隆错了。
+   如果还没有 upstream，执行下面两行。
+
+   git remote add upstream https://gitee.com/cjpwanglei11/the-scar-of-the-sky-for-data-structure.git
+   git remote -v
+
+   检查结果中，origin 是你的仓库，upstream 是老师的仓库。
+   如果提示 remote upstream already exists，检查地址即可，不用重复添加。
+
+三、老师发布更新后
+
+1. 保存作业。使用网页编辑器时，等页面显示“已保存到 .c 文件”，再关闭游戏。
+   在项目根目录打开终端，检查当前分支和改动。
+
+   git status
+   git diff
+
+   以下步骤按 main 分支操作。如果显示其他分支，请先确认作业所在的分支。
+   如果显示 working tree clean，直接跳到第 3 步。
+
+2. 提交自己的作业。以第 02 题为例，请按实际修改的文件和题号调整命令。
+
+   git add linked_list/linked_list.c
+   git status
+   git commit -m "完成第02题 初得宝物"
+   git status
+
+   git add 选择要提交的文件，git commit 把改动记录在本地。
+   改了多个文件时，逐个 git add，再一起提交。确认工作区干净后继续。
+   首次提交若提示 Author identity unknown，请把下面两项替换为自己的信息，
+   执行后再试一次 git commit。以下设置只对当前仓库生效。
+
+   git config user.name "你的姓名"
+   git config user.email "你的邮箱"
+
+3. 拉取老师的 main 分支，把更新合并到本地。
+
+   git pull --no-rebase --no-edit upstream main
+
+   显示 Already up to date 表示已包含老师的最新提交。
+   如果出现 CONFLICT，先按第四节处理。如果出现其他错误，先停下并保留报错信息。
+
+4. 重新启动「运行游戏.bat」验证作业。确认无误后，推送到自己的仓库。
+
+   git push origin main
+
+   到自己的 Gitee 仓库页面刷新，检查最新提交。每次做完作业也可以单独提交并推送，
+   不必等老师发布更新。网页里的「运行程序」只编译和测试，不会替你提交或推送。
+
+四、遇到合并冲突怎么办
+
+   git status
+
+   找到标为 both modified 的文件，用 VS Code 打开。当前更改是你的本地内容，
+   传入更改来自老师的仓库。逐段核对，保留自己的解题代码和老师的必要更新。
+   删除冲突标记 <<<<<<<、=======、>>>>>>>，保存后检查代码。
+
+   以 linked_list/linked_list.c 发生冲突为例，解决一个文件就添加一个文件。
+
+   git add linked_list/linked_list.c
+   git status
+
+   所有冲突都解决后，完成合并，再回到第三节第 4 步。
+
+   git commit -m "合并老师的更新并解决冲突"
+
+   如果拿不准如何合并，可在本次合并尚未提交时执行下面的命令，撤销本次合并。
+   之前已提交的作业会保留。请把 git status 的输出和报错截图发给老师。
+
+   git merge --abort
+
+   如果推送被拒绝，请先检查自己的远程仓库是否有其他电脑提交的更新。
+   不要使用 git push --force 强行覆盖远程作业。
