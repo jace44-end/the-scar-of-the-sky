@@ -118,7 +118,37 @@ int save_game(SaveSlot *slot, const GameState *current) {
     return 1;
 }
 
-/* 14 并肩作战 */
+/* 14 并肩作战。按 tick 非递减归并两条静态链，同刻动作链优先，各链内部保序。 */
 int merge_cues(Cue pool[], int action, int sound) {
-    return -2;
+    if (action < 0) return sound;
+    if (sound < 0) return action;
+
+    int head = -1, tail = -1;
+    int a = action, b = sound;
+
+    while (a >= 0 && b >= 0) {
+        int pick;
+        /* 同刻时取动作链结点（<= 保证动作优先），各链内部天然保序 */
+        if (pool[a].tick <= pool[b].tick) {
+            pick = a;
+            a = pool[a].next;
+        } else {
+            pick = b;
+            b = pool[b].next;
+        }
+        if (head < 0)
+            head = pick;
+        else
+            pool[tail].next = pick;
+        tail = pick;
+    }
+
+    /* 把未取完的那条链整体接到尾部 */
+    int rest = (a >= 0) ? a : b;
+    if (tail < 0)
+        head = rest;
+    else
+        pool[tail].next = rest;
+
+    return head;
 }

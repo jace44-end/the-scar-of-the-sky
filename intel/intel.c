@@ -6,18 +6,62 @@
    只写下面三个函数。结点创建、初始化和释放见 intel.h。 */
 
 unsigned hash(const char *key) {
-    /* TODO 从 0 开始，按 UTF-8 无符号字节逐步乘 31、加字节、模 TABLE_SIZE。 */
-    return 0;
+    /* 从 0 开始，按 UTF-8 无符号字节逐步乘 31、加字节、模 TABLE_SIZE */
+    unsigned h = 0;
+    for (const unsigned char *p = (const unsigned char *)key; *p != '\0'; ++p)
+        h = (31 * h + *p) % TABLE_SIZE;
+    return h;
 }
 
 int insert(HashTable *table, const char *key, int id) {
-    /* TODO 同桶不同词要头插，同词不同号要尾插，同词同号不重复。
-       使用 new_keyword 和 new_report，确认分配成功后再修改原表。
-       新增返回 1，重复返回 0，分配失败返回 -1。 */
-    return -1;
+    if (!table || !key) return -1;
+    unsigned b = hash(key);
+
+    /* 先在目标桶里找同内容的关键词 */
+    Keyword *k = NULL;
+    for (Keyword *p = table->buckets[b]; p != NULL; p = p->next) {
+        if (strcmp(p->key, key) == 0) {
+            k = p;
+            break;
+        }
+    }
+
+    if (k != NULL) {
+        /* 已有词：编号重复返回 0，否则尾插到该词的编号链 */
+        for (IntelNode *r = k->reports; r != NULL; r = r->next)
+            if (r->id == id) return 0;
+
+        IntelNode *node = new_report(id);
+        if (node == NULL) return -1;
+        if (k->reports == NULL) {
+            k->reports = node;
+        } else {
+            IntelNode *t = k->reports;
+            while (t->next != NULL) t = t->next;
+            t->next = node;
+        }
+        return 1;
+    } else {
+        /* 新词：结点都创建成功后再接入桶头，失败时不改变原表 */
+        Keyword *nk = new_keyword(key);
+        IntelNode *nr = new_report(id);
+        if (nk == NULL || nr == NULL) {
+            free(nk);
+            free(nr);
+            return -1;
+        }
+        nk->reports = nr;
+        nk->next = table->buckets[b];
+        table->buckets[b] = nk;
+        return 1;
+    }
 }
 
 const IntelNode *search(const HashTable *table, const char *key) {
-    /* TODO 只沿目标桶的关键词链查找。命中时返回原编号链，未命中返回 NULL。 */
+    if (!table || !key) return NULL;
+    /* 只沿目标桶的关键词链按内容匹配 */
+    for (Keyword *k = table->buckets[hash(key)]; k != NULL; k = k->next)
+        if (strcmp(k->key, key) == 0)
+            return k->reports;
     return NULL;
 }

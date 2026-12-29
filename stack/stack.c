@@ -22,6 +22,33 @@ int stair_ways_fast(int n) {
 
 /* 11 未了的心愿。先完成当前任务，再接取一组新嘱托。 */
 int update_tasks(TaskStack *s, int done, const int next[], int n) {
-    /* TODO 成功返回当前任务编号，空栈返回 0，失败时保持原状。 */
-    return -2;
+    if (!s || n < 0 || (n > 0 && !next)) return -1;
+    if (done < 0 || done > TASK_MAX_ID) return -1;
+
+    int removed = 0;
+    if (done != 0) {
+        if (s->size == 0) return -1;
+        if (s->data[s->size - 1] != done) return -1;  /* 只能完成当前栈顶 */
+        removed = 1;
+    }
+    if (s->size - removed + n > TASK_CAP) return -1;  /* 更新后超过容量 */
+
+    /* 用编号表检查新编号互异，且不得与操作前的任务重复（含本次完成的任务） */
+    unsigned char seen[TASK_MAX_ID + 1] = {0};
+    for (int i = 0; i < s->size; ++i) {
+        if (seen[s->data[i]]) return -1;
+        seen[s->data[i]] = 1;
+    }
+    for (int i = 0; i < n; ++i) {
+        if (next[i] < 1 || next[i] > TASK_MAX_ID || seen[next[i]]) return -1;
+        seen[next[i]] = 1;
+    }
+
+    /* 全部检查通过，一次性提交修改。
+       next[0] 最先要做、应位于新栈顶，故按倒序依次入栈 */
+    int base = s->size - removed;
+    for (int i = 0; i < n; ++i)
+        s->data[base + i] = next[n - 1 - i];
+    s->size = base + n;
+    return s->size > 0 ? s->data[s->size - 1] : 0;
 }

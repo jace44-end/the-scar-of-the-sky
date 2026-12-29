@@ -13,7 +13,20 @@ void shuffle(int arr[], int n) {
     }
 }
 
-/* 13 谁在前面 */
+/* 13 谁在前面。直接插入排序，按 y 从小到大排原下标，同高保持输入次序。 */
 int draw_order(const int y[], int n, int order[]) {
-    return -2;
+    for (int i = 0; i < n; ++i)
+        order[i] = i;
+
+    for (int i = 1; i < n; ++i) {
+        int cur = order[i];
+        int j = i - 1;
+        /* 严格大于才后移，保证相同高度时原次序不被打乱 */
+        while (j >= 0 && y[order[j]] > y[cur]) {
+            order[j + 1] = order[j];
+            --j;
+        }
+        order[j + 1] = cur;
+    }
+    return n;
 }
